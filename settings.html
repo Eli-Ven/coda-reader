@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coda settings</title
+  ><link rel="stylesheet" href="controls.css" />
+  <main>
+    <h1>Coda</h1>
+    <p>
+      Keep reading. Leave a question in a highlight; open Discussion at the end.
+    </p>
+    <form id="settings">
+      <h2>Your model</h2>
+      <p>
+        Connect an OpenAI-compatible Chat Completions API directly. Coda has no
+        relay. A question sends article text, title, quotation and recent
+        discussion to the endpoint below. Ordinary highlights and opening a page
+        send nothing.
+      </p>
+      <label
+        >API base URL<input
+          type="url"
+          id="base"
+          placeholder="https://api.openai.com/v1"
+          spellcheck="false"
+          autocomplete="off"
+      /></label>
+      <label
+        >Model ID<input
+          type="text"
+          id="model"
+          placeholder="As listed by your provider"
+          spellcheck="false"
+          autocomplete="off"
+      /></label>
+      <label
+        >API key<input type="password" id="key" autocomplete="off"
+      /></label>
+      <small id="keyState"
+        >For this browser session only. Localhost servers can run without a
+        key.</small
+      >
+      <label
+        >External search<select id="search">
+          <option value="off">Off · article only</option>
+          <option value="searxng">My SearXNG instance</option>
+          <option value="ua" hidden>University GenAI (personal preset)</option>
+        </select></label
+      >
+      <div id="searchFields" hidden>
+        <label
+          >SearXNG search URL<input
+            type="url"
+            id="searchUrl"
+            placeholder="https://search.example.org/search"
+            spellcheck="false"
+        /></label>
+        <small
+          >Use a trusted instance with JSON enabled. It receives a short
+          model-generated query, not your API key. Keywords can reveal what you
+          read.</small
+        >
+      </div>
+      <p id="uaSearchInfo" hidden>
+        One search can send keywords to University GenAI and its upstream search
+        service using your existing GenAI browser sign-in. No model API key goes
+        to search.
+      </p>
+      <details id="advanced">
+        <summary>Model options &amp; developer presets</summary>
+        <label
+          >Thinking effort<select id="effort">
+            <option value="">Provider default (omit field)</option>
+            <option>low</option>
+            <option>medium</option>
+            <option>high</option>
+          </select></label
+        >
+        <label
+          ><input type="checkbox" id="checkpoint" /> Send an explicit ephemeral
+          cache checkpoint</label
+        >
+        <small
+          >Enable only if your endpoint supports it. Providers with automatic
+          prefix caching don't need this field.</small
+        >
+        <p>
+          <button id="personal" type="button">
+            Use University of Arizona preset
+          </button>
+        </p>
+        <small
+          >Fills the model and its supported options. Search is separate;
+          nothing is sent or granted until you save.</small
+        >
+      </details>
+      <p id="legacy" hidden>
+        Your earlier university setup is available in the developer preset. Save
+        to move its key into this browser session, or enter a different
+        connection. Saving replaces the old on-disk key, not your notes.
+      </p>
+      <h2>Discussion exports</h2>
+      <p id="folder" aria-live="polite"></p>
+      <button type="button" id="chooseFolder">Choose folder…</button>
+      <button type="button" id="downloads">Use Downloads</button>
+      <p>
+        <button>Save settings</button>
+        <button type="button" id="forget">Disconnect model</button>
+      </p>
+    </form>
+    <p role="status" id="status"></p>
+  </main>
+  <script src="controls.js"></script>
+</html>

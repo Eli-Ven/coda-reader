@@ -1,0 +1,17 @@
+name: Reading feedback / 使用反馈
+description: Tell us where Coda helped you keep reading, or where it got in the way.
+body:
+  - type: markdown
+    attributes:
+      value: English or 中文 are welcome. Please don't include private reading material, URLs with tokens, or API keys.
+  - type: textarea
+    id: experience
+    attributes:
+      label: What were you trying to do? / 你当时想做什么？
+      description: A small, concrete example helps more than a list of features.
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: What would you keep or change? / 什么值得保留，什么想改？

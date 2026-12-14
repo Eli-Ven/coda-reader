@@ -1,0 +1,17 @@
+# Coda privacy notice — direct endpoint preview (0.5.0)
+
+**There is no Coda inference server, analytics service, advertising or account in this version.** The maintainer does not receive article text, questions, keys, URLs or answers through normal use. This does not mean that data never leaves your device.
+
+| Action | Recipient and data |
+| --- | --- |
+| Install, enable a site, open an article, save a plain highlight, read or export an existing discussion | No model or search request. The extension stores notes, quotes and their locations, article URL (including query string), discussion and pending article snapshots in this browser profile. Export writes a local Markdown file. |
+| Save changed note text with `?` or `？`; explicitly Reply or Retry | Your chosen Chat Completions endpoint receives extracted article prose, title, quotation, question, up to 12 prior answered turns and the specific reply context when applicable. Processing starts in the background **before** Discussion opens. No separate URL field, page cookies or browser history; text itself may contain sensitive data or links. |
+| Turn search on and the model requests it | The selected SearXNG instance (or explicitly selected personal university GenAI service) receives a short query. Keywords can reveal what you're reading. The search operator may forward the query to its search engines. Only titles, links and snippets are returned to the model; Coda does not visit the results. |
+
+Permissions for service hosts and reading sites are requested on use, not at install. Granting a model host does not turn on annotations on that host. The browser grants host access across ports; Coda dispatches only to the exact configured service URLs and refuses redirects. Your model key is used only for that API base, never sent to search, never available to article scripts and never committed to source. New keys use trusted extension session storage and are cleared at browser restart/reload, not an OS keychain. For an upgrade from webReader, the old local key remains until you save Settings or disconnect; only the explicitly chosen university preset can adopt it. Its optional university-only search uses that origin’s existing browser sign-in instead of the model key. SearXNG receives neither credential.
+
+Use only endpoints and search instances you trust. They can see the requests they process and apply **their own retention and logging policies**. Coda can't enforce those policies or protect a compromised browser/device. To stop future model work, disconnect the model in Settings; to stop reading on a site, disable that site in the popup. Stopping cannot recall a request already delivered. Notes and completed discussions stay local until extension/profile data is cleared; queued snapshots are released once the pending work settles. Previously exported files are yours to manage.
+
+There is **no funded trial relay** in this build. Any future hosted mode needs a separate opt-in and notice of its recipients, upstream retention and limited billing/abuse metadata before launch. It cannot claim that its relay never sees the text.
+
+Questions about this notice can be raised with the repository maintainer. Do not submit API keys, private articles or account details in an issue. Coda's use and transfer of browser user data are limited to its user-facing reading feature as described above, in accordance with the [Chrome Web Store User Data Policy, including Limited Use](https://developer.chrome.com/docs/webstore/program-policies/limited-use).

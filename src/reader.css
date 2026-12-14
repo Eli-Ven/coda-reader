@@ -1,0 +1,88 @@
+:host {
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: #222a25;
+  color-scheme: light;
+}
+.bar,
+.editor,
+.end {
+  position: fixed;
+  pointer-events: auto;
+  font: inherit;
+  color: inherit;
+  background: #fffefa;
+  box-shadow: 0 4px 20px #192b2624;
+  border: 1px solid #bec8bf;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+.bar,
+.palette,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bar {
+  gap: 5px;
+  padding: 4px 6px;
+}
+.actions {
+  justify-content: space-between;
+}
+button.swatch {
+  box-sizing: border-box;
+  border-radius: 100%;
+  background: var(--swatch);
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #0003;
+}
+button.swatch[aria-pressed="true"] {
+  outline: 2px solid #485650;
+  outline-offset: 1px;
+}
+.editor {
+  width: min(320px, calc(100vw - 12px));
+  padding: 12px;
+}
+.end {
+  right: 18px;
+  bottom: 18px;
+  padding: 0.6em 1em;
+}
+button,
+textarea {
+  font: inherit;
+}
+button {
+  border-radius: 5px;
+  border: 1px solid #c8d2c9;
+  background: #f6f8f4;
+  color: #1c4a39;
+  cursor: pointer;
+  padding: 0.28em 0.6em;
+}
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #3a6957;
+}
+.editor small:empty {
+  display: none;
+}
+textarea {
+  box-sizing: border-box;
+  background: white;
+  color: #222;
+  width: 100%;
+  min-height: 5em;
+  padding: 0.5em;
+  margin: 0.4em 0;
+  resize: vertical;
+}
+[hidden] {
+  display: none !important;
+}

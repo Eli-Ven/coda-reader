@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Coda · Discuss after reading",
+  "version": "0.5.0",
+  "description": "Keep reading. Save questions in your highlights and discuss them at the end of the article.",
+  "permissions": ["activeTab", "scripting", "alarms", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Coda" },
+  "options_ui": { "page": "settings.html", "open_in_tab": true },
+  "background": { "service_worker": "worker.js", "type": "module" }
+}

@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reading or connection problem with a public or synthetic example.
+body:
+  - type: markdown
+    attributes:
+      value: Do not post keys, private articles, exported discussions, or full request/response logs.
+  - type: input
+    id: versions
+    attributes:
+      label: Coda and browser versions
+      placeholder: 'Coda 0.5.0, browser and version, operating system'
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps on a public or synthetic article
+      description: If this concerns a model, its API type and the request count are sufficient. No credentials or private endpoint needed.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true

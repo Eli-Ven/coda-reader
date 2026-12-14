@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+# Local submission drafts and materials; public README images belong in docs/media/.
+docs/launch/
+docs/research/public-preview.md

@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light dark;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+}
+main {
+  box-sizing: border-box;
+  max-width: 38rem;
+  margin: 3rem auto;
+  padding: 0 1.4rem;
+}
+#popup {
+  width: 310px;
+  margin: 1rem auto;
+}
+h1 {
+  font:
+    600 1.6rem Georgia,
+    serif;
+}
+h2 {
+  font-size: 1.05rem;
+  margin-top: 2rem;
+}
+label {
+  display: block;
+  margin: 1rem 0 0.3rem;
+}
+input[type="url"],
+input[type="text"],
+input[type="password"],
+select {
+  box-sizing: border-box;
+  display: block;
+  margin: 0.4rem 0;
+  width: 100%;
+  padding: 0.55rem;
+}
+details {
+  margin-top: 1.25rem;
+}
+summary {
+  cursor: pointer;
+}
+small {
+  opacity: 0.82;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.35rem 0.65rem;
+}
+#status {
+  font-size: 0.9rem;
+}
