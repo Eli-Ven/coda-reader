@@ -64,7 +64,13 @@ Load `dist/` as described above. To run the checks: `npm test`; for the isolated
 
 ## Support
 
-A bug report with a reproducible example helps. If you prefer to leave a tip, the maintainer's **Afdian** QR code is below. Tips are optional and don't buy features or model credits.
+A bug report with a reproducible example helps. If you’d like to leave a tip, [buy me a coffee on Ko-fi](https://ko-fi.com/eliventh) or use Afdian below. Tips are optional and don’t buy features or model credits.
+
+<details><summary>Show the Ko-fi QR code</summary>
+
+<a href="https://ko-fi.com/eliventh"><img src="docs/media/kofi.webp" width="200" alt="Scan to open the maintainer’s Ko-fi page"></a>
+
+</details>
 
 <details><summary>Show the Afdian QR code</summary>
 

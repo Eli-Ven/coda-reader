@@ -64,7 +64,13 @@ npm ci && npm run build
 
 ## 支持项目
 
-遇到问题，可以留一个能复现的例子。如果想赞赏作者，也可以用下面的**爱发电**二维码。赞赏完全自愿，不解锁功能，也不购买模型额度。
+遇到问题，可以留一个能复现的例子。如果想赞赏作者，可以[在 Ko-fi 请我喝杯咖啡](https://ko-fi.com/eliventh)，也可以扫下面的爱发电码。赞赏完全自愿，不解锁功能，也不购买模型额度。
+
+<details><summary>查看 Ko-fi 二维码</summary>
+
+<a href="https://ko-fi.com/eliventh"><img src="docs/media/kofi.webp" width="200" alt="扫码打开作者的 Ko-fi 主页"></a>
+
+</details>
 
 <details><summary>查看爱发电二维码</summary>
 
