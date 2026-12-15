@@ -4,7 +4,9 @@
 
 When I stop halfway through a paper to ask an AI about a passage, I lose the thread. If I save every question for the end, that’s when the waiting starts. I built Coda so I could ask a question when it occurs to me and read the answer when I’m ready.
 
-1. **Ask in the margin.** Highlight a sentence and save a note with a question mark. Coda works on it in the background without showing an answer or a notification. A note without a question mark stays a note; it doesn’t call the model.
+**Coda 0.6.0**　[Download the extension (ZIP)](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)　·　[Install the userscript from Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading)
+
+1. **Ask in the margin.** Highlight a sentence and save a note with a question mark. Coda works on it in the background without showing an answer or a notification. Plain notes stay local and make no model requests.
 2. **Discuss after reading.** At the end of the article, open **Discussion**. The answers that are ready are waiting beside the text. Jump back to the sentence that prompted a question or ask a follow-up right there.
 3. **Keep the conversation.** Choose **Export .md** to save your questions, quotations and answers as Markdown for your reading notes.
 4. **Free and open source.** Bring your own API key for a cloud model. All voluntary sponsorship funds will go toward providing free services to readers in the future. This version does not include model credits.
@@ -15,19 +17,34 @@ When I stop halfway through a paper to ask an AI about a passage, I lose the thr
 
 ## Install
 
-**Coda 0.6.0** uses the same unpacked extension for desktop Chrome, Edge and Vivaldi. Plain notes need no account or key. For answers, connect a compatible API or local model.
+**Choose one edition per site.** The [browser extension](#browser-extension) and [Tampermonkey userscript](#tampermonkey-userscript) store notes separately. Both let you highlight and take notes without an account or API key.
 
-1. Download the [installable `coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip) ([SHA-256 checksum](docs/downloads/SHA256SUMS)). Extract it into a folder you won’t move. This ZIP doesn’t require Node.js; you can also [build from source](#build-from-source).
+### Browser extension
+
+The Chrome Web Store submission for 0.6.0 is pending review. You can load the same ZIP on desktop Chrome, Edge or Vivaldi.
+
+1. Download [`coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip) and extract it into a folder you won’t move. You don’t need Node.js. [SHA-256 checksums](docs/downloads/SHA256SUMS) · [Build from source](#build-from-source)
 2. Go to `chrome://extensions`, `edge://extensions` or `vivaldi://extensions`, enable **Developer mode**, then **Load unpacked**. Select the extracted folder that contains `manifest.json` (the `dist/` folder if you built from source).
-3. On an article, open **Coda → Enable on this site**. You can already highlight and save plain notes. To get an answer, set up a model **before** saving your first question.
+3. Open an article. In the browser toolbar, choose **Coda → Enable on this site** and confirm. You can start highlighting immediately.
 
-**Tampermonkey users** can [install Coda 0.6.0 from Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading). Check the [setup guide](docs/userscript.md#english-quick-start) for the required isolated DOM sandbox. Keep the article open while answers are pending. The script and extension store notes separately. Enable only one per site.
+### Tampermonkey userscript
+
+Use a desktop Chromium browser with Tampermonkey 5.5+ and an isolated DOM sandbox. I recommend a dedicated browser profile with Coda as the only userscript.
+
+1. Open [Coda on Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading) and click **Install this script**. Check the author (Eli-Ven) and version (0.6.0) in Tampermonkey, then click **Install**.
+2. Open an HTTPS article and choose **Coda · Enable / disable on this site** in the Tampermonkey menu. If you only see **Setup required**, follow the [sandbox setup guide](docs/userscript.md#english-quick-start). Leave global settings unchanged in profiles with other scripts.
+3. Keep the article tab open while answers are pending. Closing or refreshing the page interrupts unfinished requests. You can choose **Retry** when you return.
 
 ### Connect a model
 
-In **Coda → Settings**, enter the **API base URL**, **model ID** and **API key** for an OpenAI-compatible **Chat Completions** endpoint. For OpenAI, the base URL is `https://api.openai.com/v1`; enter a model your API account can use. For a local server, an example is `http://localhost:1234/v1` with the model ID it serves. Only loopback allows HTTP and a keyless connection. Don't append `/chat/completions` to the base URL.
+Before asking your first question, choose an OpenAI-compatible **Chat Completions** service. Enter its API base URL and model ID. For example, use `https://api.openai.com/v1` for OpenAI or `http://localhost:1234/v1` for a local server. Omit the trailing `/chat/completions`. Only loopback addresses allow HTTP and a blank key.
 
-**Save settings** asks for access to that host. It sends no test prompt. A key is bound to that endpoint and kept for this browser session; re-enter it after restarting the browser or reloading the extension. Prefer a local server or a scoped, spend-limited key. A ChatGPT or Claude **consumer subscription** is not an API key. Responses-only and native Anthropic Messages APIs aren't supported.
+| Edition | Where to connect | How long the key lasts |
+| --- | --- | --- |
+| Extension | In **Coda → Settings**, enter the URL, model and key. Click **Save settings** and confirm host access. Saving sends no test prompt. | This browser session. Re-enter the key after restarting the browser or reloading the extension. |
+| Userscript | In the Tampermonkey menu, choose **Model connection…** and enter the URL and model. If needed, choose **API key for this tab…**. The key is visible as you type, so stop screen sharing first. | In memory for this article tab only. Re-enter the key after refreshing or navigating away. |
+
+Coda sends the key only to the configured model endpoint. Prefer a local server or a scoped, spend-limited key. ChatGPT and Claude consumer subscriptions cannot replace API keys. Responses-only and native Anthropic Messages APIs are unsupported.
 
 ## Reading with Coda
 
@@ -37,13 +54,13 @@ In **Coda → Settings**, enter the **API base URL**, **model ID** and **API key
 | Choose **Add note** | Save with **⌘/Ctrl + Enter**, **Save note**, or a click outside the editor. **Esc** discards the edit. |
 | Save changed note text containing `?` or `？` | Coda queues a question. Punctuation in the quoted article, a color change or saving the same note again does not count. There is no answer pop-up or progress badge. |
 | Reach the end and open **Discussion** | Expand a question to see its answer and quotation. **Reply** continues there; **Go to passage** jumps back to the text. Drag the divider to resize. On narrow screens the discussion sits below the article. |
-| Choose **Export .md** | Save the discussion to Downloads or a folder you select in Settings. Open the file in your notes app, editor or research workflow. |
+| Choose **Export .md** | Save the discussion as Markdown in Downloads. The extension also lets you select a folder in **Settings**. |
 
-A question sends the **extracted article text**, not just the highlighted sentence, directly to the model you selected. The request includes the title, quote, question and up to 12 prior answered turns. **There is no Coda relay or funded trial.** The provider can read and retain requests under its own terms. Search is off by default. [What leaves the browser →](PRIVACY.md)
+**Saving a question sends the extracted article text to your chosen model in the background.** The request includes the title, quote, question and up to 12 prior answered turns. Answers stay hidden until you open **Discussion**. Your browser contacts the provider directly. The provider may charge for requests and handles data under its own terms. Search is off by default. [What leaves the browser →](PRIVACY.md)
 
 ### Optional search and request limits
 
-- For web lookups, choose **My SearXNG instance**, enter its `/search` URL and use a model that supports function calling. The instance must have [JSON search enabled](https://docs.searxng.org/dev/search_api.html). Only a short query goes to search; Coda returns titles, links and snippets to the model, not full result pages. No university account is needed. The University of Arizona preset is optional, under **Model options & developer presets**.
+- For web lookups, select **My SearXNG instance** under **Settings → External search** in the extension or choose **Model connection…** in the Tampermonkey menu. Enter your SearXNG `/search` URL. Use a model that supports function calling and an instance with [JSON search enabled](https://docs.searxng.org/dev/search_api.html). Search receives a short query. Coda sends titles, links and snippets to the model without opening result pages.
 - One attempt makes **at most two model requests and one search**, with **no automatic retries**. A new question, explicit **Reply** or **Retry** starts another attempt. This is not a daily spending cap.
 - For a second question on the same article, Coda puts the article first again and the new question and conversation after it. Providers that support **prompt caching** can reuse that unchanged text. **Request details** shows search activity and any cache reads or writes the provider reports. A hit isn’t guaranteed, and “not reported” isn’t the same as zero.
 

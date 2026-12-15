@@ -2,32 +2,49 @@
 
 **简体中文** · [English](README.en.md)　|　[安装](#安装) · [隐私说明（英文）](PRIVACY.md) · [反馈问题](https://github.com/Eli-Ven/coda-reader/issues)
 
-我读论文、读长文时，经常卡在同一个选择上：现在去问 AI，回来看原文时又得找回刚才的思路；把问题都攒到最后，又要从第一个回答开始等。我做 Coda，是想在问题冒出来的时候就问，等自己读完了再聊。
+读论文和长文时，我常常读到一半就有了问题。停下来问 AI，回到原文又得重新找思路。把问题攒到最后，又要从第一个回答开始等。我做 Coda，是想在问题冒出来的时候就问，等自己读完了再聊。
+
+**Coda 0.6.0**　[下载浏览器扩展（ZIP）](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)　·　[在 Greasy Fork 安装油猴版](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)
 
 1. **边读边问，不打断阅读。** 划下原句，在批注里写个带问号的问题，保存后继续读。Coda 在后台准备答案，不弹提示。没有问号的批注就是普通笔记，不调用模型。
 2. **读到最后再讨论。** 到文末，自己点开 **Discussion**，已经答好的问题就在那里。打开其中一条，可以回到当时划的句子，也可以接着追问。
 3. **把讨论带走。** 点 **Export .md**，把问题、引文和回答存成 Markdown，接着写进自己的读书笔记。
-4. **开源免费使用。** 云端问答需要自备 API key。无偿赞助将全部用于未来为用户提供免费服务；当前版本不附送模型额度。
+4. **开源免费使用。** 云端问答需要自备 API key，当前版本不附送模型额度。无偿赞助将全部用于未来为用户提供免费服务。
 
 ![左边是正在读的网页，右边是围绕图书馆步行距离的讨论](docs/media/discussion-zh.png)
 
-*Chromium 中的插件实拍。示例文章和答复为演示准备；插件界面目前为英文。*
+*Chromium 中的扩展版实拍。文章和回答是演示样例，操作界面目前为英文。*
 
 ## 安装
 
-**Coda 0.6.0** 支持桌面 Chrome、Edge 和 Vivaldi。三个浏览器共用同一个扩展包，目前手动加载。普通笔记无需账号或 key，问答可连接自选的 API 或本地模型。
+**同一站点只启用一个版本。** [浏览器扩展](#浏览器扩展)和[油猴脚本](#油猴脚本)分别保存笔记。两版都能直接划线、写笔记，无需账号或密钥。
 
-1. 直接下载[插件安装包 `coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)（[SHA-256 校验值](docs/downloads/SHA256SUMS)）。解压到打算长期保留的文件夹，不要移动。这个包不需要 Node.js；也可以[从源码构建](#从源码构建)。
-2. 打开 `chrome://extensions`、`edge://extensions` 或 `vivaldi://extensions`，开启 **Developer mode（开发者模式）**。点 **Load unpacked（加载已解压的扩展程序）**，选择含 `manifest.json` 的那层目录。如果是自己构建的，就选 `dist/`。
-3. 打开一篇文章，点 **Coda → Enable on this site**，就可以划线、写普通笔记了。第一次写带问号的批注前，先配好模型。
+### 浏览器扩展
 
-**Tampermonkey 用户**可以从 [Greasy Fork 安装 Coda 0.6.0](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)。请先看[安装说明](docs/userscript.md)，确认脚本运行在隔离的 DOM 环境中。答题期间要保持文章打开。脚本和扩展不共享笔记，同一站点只启用一种。
+Chrome Web Store 版已提交，正在等待审核。现在可以在桌面 Chrome、Edge 或 Vivaldi 手动加载同一个扩展包。
+
+1. 下载 [`coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)，解压到准备长期保留的文件夹。无需 Node.js。[SHA-256 校验值](docs/downloads/SHA256SUMS) · [从源码构建](#从源码构建)
+2. 打开 `chrome://extensions`、`edge://extensions` 或 `vivaldi://extensions`。开启 **开发者模式**，点 **加载已解压的扩展程序**，选择含 `manifest.json` 的文件夹。从源码构建时选 `dist/`。
+3. 打开一篇文章，点浏览器工具栏里的 **Coda → Enable on this site**，确认后即可划线。
+
+### 油猴脚本
+
+适用于桌面 Chromium 系浏览器和 Tampermonkey 5.5+，需要隔离的 DOM 环境。建议使用独立的浏览器配置，只安装 Coda 这一个脚本。
+
+1. 打开 [Greasy Fork 上的 Coda](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)，点 **安装此脚本**。在 Tampermonkey 中核对作者 Eli-Ven 和版本 0.6.0，再点 **Install**。
+2. 打开一篇 HTTPS 文章，在油猴菜单中选 **Coda · Enable / disable on this site**。如果只看到 **Setup required**，请先看[隔离环境设置](docs/userscript.md)，不要更改日常多脚本环境的全局设置。
+3. 提问后保持文章标签页打开。关闭或刷新会中断尚未完成的回答，重新打开后可以手动点 **Retry**。
 
 ### 连接模型
 
-在 **Coda → Settings** 填入支持 OpenAI **Chat Completions** 格式的 **API base URL、model ID 和 API key**。例如，OpenAI 的地址是 `https://api.openai.com/v1`，模型填你的 API 账号能调用的 ID。本地服务的地址可以是 `http://localhost:1234/v1`，模型名以本地服务显示的为准。只有回环地址允许 HTTP 和不填 key。地址末尾不要加 `/chat/completions`。
+第一次提问前，准备一个兼容 OpenAI **Chat Completions** 的服务。填写服务地址（API base URL）和模型 ID。地址可以是 `https://api.openai.com/v1` 或本机的 `http://localhost:1234/v1`，末尾不要加 `/chat/completions`。只有本机回环地址允许使用 HTTP 和留空密钥。
 
-点 **Save settings** 会请求访问所选服务的权限，不会发送测试问题。Key 只绑定这个 endpoint，在这次浏览器会话里有效；重启浏览器或重新加载插件后要再填一次。建议用本地服务或设限额的专用 key。ChatGPT 或 Claude 的**个人订阅**不能当 API key 用；暂不支持仅提供 Responses API 的模型或原生 Anthropic Messages API。
+| 版本 | 在哪里设置 | 密钥保留多久 |
+| --- | --- | --- |
+| 扩展 | 打开 **Coda → Settings**，填写地址、模型和密钥，点 **Save settings** 并确认服务权限。保存时不会发送测试问题。 | 当前浏览器会话。重启浏览器或重新加载扩展后要再填。 |
+| 油猴 | 在油猴菜单中选 **Model connection…**，填写地址和模型。需要密钥时再选 **API key for this tab…**。输入时字符可见，请勿投屏。 | 仅保留在当前文章标签页的内存中。刷新或换页后要再填。 |
+
+密钥只用于你指定的模型地址。建议使用本地服务或设限额的专用密钥。ChatGPT 和 Claude 的个人订阅无法代替 API key。暂不支持只提供 Responses API 的模型或原生 Anthropic Messages API。
 
 ## 怎么读
 
@@ -37,13 +54,13 @@
 | 点 **Add note** 写批注 | **⌘/Ctrl + Enter**、**Save note**、点击编辑框外都能保存；**Esc** 放弃修改。 |
 | 保存修改过的批注，里面有 `?` 或 `？` | 问题才会排队。问号只在原文里、只改颜色、重复保存，都不会触发。阅读时不会出现答案或进度提示。 |
 | 到文章末尾，点 **Discussion** | 展开问题，查看原句和回答。**Reply** 原地追问，**Go to passage** 回到对应段落。右侧分栏可以拖宽；窄窗口会改为上下分栏。 |
-| 点 **Export .md** | 默认存到下载目录，也可以在 Settings 选文件夹。导出的 Markdown 能直接用笔记软件、编辑器或自己的研究工具打开。 |
+| 点 **Export .md** | Markdown 默认存到下载目录。扩展版还可以在 **Settings** 选择文件夹。 |
 
-提问时，**发送的是提取出的文章正文，不只是划线的那一句**。浏览器直连你选的模型服务，还会发送标题、引文、问题和最多 12 轮已回答的讨论。**没有 Coda 中转服务器，也不附送试用额度。** 模型服务商能看到请求，并按自己的政策处理数据。联网搜索默认关闭。[完整隐私说明 →](PRIVACY.md)
+**保存问题后，Coda 就会在后台把提取出的文章正文发给你选择的模型。** 同时发送的还有标题、引文、问题和最多 12 轮已回答的讨论。点 **Discussion** 才会显示答案。浏览器直连模型服务，数据不经过 Coda 服务器。服务商按自己的政策处理请求，可能收费。联网搜索默认关闭。[完整隐私说明 →](PRIVACY.md)
 
 ### 搜索、调用次数和缓存
 
-- 如需联网，选择 **My SearXNG instance**，填自己的 `/search` 地址。实例要[启用 JSON](https://docs.searxng.org/dev/search_api.html)，模型要支持 function calling。Coda 只把一个短查询发给搜索服务，再把标题、链接和摘要交给模型，不自动打开结果页。通用配置不需要任何学校账号。亚利桑那大学的专用预设放在 **Model options & developer presets**，默认不用。
+- 如需联网，填入自己的 SearXNG `/search` 地址。扩展版在 **Settings → External search** 选 **My SearXNG instance**，油猴版在 **Model connection…** 中填写。实例要[启用 JSON](https://docs.searxng.org/dev/search_api.html)，模型要支持 function calling。搜索服务只收到短查询，模型会收到结果的标题、链接和摘要。Coda 不会自动打开结果页。
 - 每次回答**最多 2 次模型请求、1 次搜索，不自动重试**。新问题、手动 **Reply** 或 **Retry** 各算一次新尝试，这不是每日消费上限。
 - 同一篇文章问第二个问题时，Coda 仍把正文放在请求开头，把变化的问题和讨论放在后面。如果服务商支持 **prompt caching**，它就有机会复用这段相同的正文。**Request details** 显示服务商报告的缓存读写量和搜索记录；没报告不等于 0，也不保证每次命中。
 
