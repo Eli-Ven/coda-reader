@@ -21,7 +21,7 @@
 2. 打开 `chrome://extensions`、`edge://extensions` 或 `vivaldi://extensions`，开启 **Developer mode（开发者模式）**。点 **Load unpacked（加载已解压的扩展程序）**，选择含 `manifest.json` 的那层目录。如果是自己构建的，就选 `dist/`。
 3. 打开一篇文章，点 **Coda → Enable on this site**，就可以划线、写普通笔记了。第一次写带问号的批注前，先配好模型。
 
-习惯用油猴？先看 [Coda 0.6.0 的 Tampermonkey 安装说明](docs/userscript.md)。脚本需要隔离环境，答题期间要保持文章打开。两版不共享笔记，请在同一站点只启用其中一种。Chrome Web Store、Edge Add-ons 和 Greasy Fork 均尚未上架。
+**Tampermonkey 用户**可以从 [Greasy Fork 安装 Coda 0.6.0](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)。请先看[安装说明](docs/userscript.md)，确认脚本运行在隔离的 DOM 环境中。答题期间要保持文章打开。脚本和扩展不共享笔记，同一站点只启用一种。
 
 ### 连接模型
 

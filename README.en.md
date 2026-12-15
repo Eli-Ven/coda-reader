@@ -21,7 +21,7 @@ When I stop halfway through a paper to ask an AI about a passage, I lose the thr
 2. Go to `chrome://extensions`, `edge://extensions` or `vivaldi://extensions`, enable **Developer mode**, then **Load unpacked**. Select the extracted folder that contains `manifest.json` (the `dist/` folder if you built from source).
 3. On an article, open **Coda → Enable on this site**. You can already highlight and save plain notes. To get an answer, set up a model **before** saving your first question.
 
-Already use a userscript manager? See the [Coda 0.6.0 installation guide for Tampermonkey](docs/userscript.md). The script requires an isolated environment and an open article tab for pending work. The two editions store notes separately. Enable only one per site. Coda is not yet listed on the Chrome Web Store, Edge Add-ons or Greasy Fork.
+**Tampermonkey users** can [install Coda 0.6.0 from Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading). Check the [setup guide](docs/userscript.md#english-quick-start) for the required isolated DOM sandbox. Keep the article open while answers are pending. The script and extension store notes separately. Enable only one per site.
 
 ### Connect a model
 
