@@ -4,26 +4,26 @@
 
 读论文和长文时，我常常读到一半就有了问题。停下来问 AI，回到原文又得重新找思路。把问题攒到最后，又要从第一个回答开始等。我做 Coda，是想在问题冒出来的时候就问，等自己读完了再聊。
 
-**Coda 0.6.0**　[下载浏览器扩展（ZIP）](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)　·　[在 Greasy Fork 安装油猴版](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)
+**Coda 0.6.1**　[下载浏览器扩展（ZIP）](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.1.zip)　·　[在 Greasy Fork 安装油猴版](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)
 
 1. **边读边问，不打断阅读。** 划下原句，在批注里写个带问号的问题，保存后继续读。Coda 在后台准备答案，不弹提示。没有问号的批注就是普通笔记，不调用模型。
 2. **读到最后再讨论。** 到文末，自己点开 **Discussion**，已经答好的问题就在那里。打开其中一条，可以回到当时划的句子，也可以接着追问。
 3. **把讨论带走。** 点 **Export .md**，把问题、引文和回答存成 Markdown，接着写进自己的读书笔记。
 4. **开源免费使用。** 云端问答需要自备 API key，当前版本不附送模型额度。无偿赞助将全部用于未来为用户提供免费服务。
 
-![左边是正在读的网页，右边是围绕图书馆步行距离的讨论](docs/media/discussion-zh.png)
+![左侧原文用黄色高亮标出关于五百米步行距离的句子，右侧展开对应的问题与回答](docs/media/discussion-zh.png)
 
-*Chromium 中的扩展版实拍。文章和回答是演示样例，操作界面目前为英文。*
+*左边是提问时划下的原句，右边是读到文末后打开的讨论。截图来自 Chromium 扩展版，文章和回答均为演示样例。界面目前为英文。*
 
 ## 安装
 
-**同一站点只启用一个版本。** [浏览器扩展](#浏览器扩展)和[油猴脚本](#油猴脚本)分别保存笔记。两版都能直接划线、写笔记，无需账号或密钥。
+[浏览器扩展](#浏览器扩展)和[油猴脚本](#油猴脚本)都能直接划线、写笔记，无需账号或密钥。两版的笔记分开保存。
 
 ### 浏览器扩展
 
-Chrome Web Store 版已提交，正在等待审核。现在可以在桌面 Chrome、Edge 或 Vivaldi 手动加载同一个扩展包。
+Chrome Web Store 版待审核。桌面 Chrome、Edge 或 Vivaldi 可以手动加载同一个扩展包。
 
-1. 下载 [`coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)，解压到准备长期保留的文件夹。无需 Node.js。[SHA-256 校验值](docs/downloads/SHA256SUMS) · [从源码构建](#从源码构建)
+1. 下载 [`coda-reader-0.6.1.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.1.zip)，解压到准备长期保留的文件夹。无需 Node.js。也可以[从源码构建](#从源码构建)。
 2. 打开 `chrome://extensions`、`edge://extensions` 或 `vivaldi://extensions`。开启 **开发者模式**，点 **加载已解压的扩展程序**，选择含 `manifest.json` 的文件夹。从源码构建时选 `dist/`。
 3. 打开一篇文章，点浏览器工具栏里的 **Coda → Enable on this site**，确认后即可划线。
 
@@ -31,7 +31,7 @@ Chrome Web Store 版已提交，正在等待审核。现在可以在桌面 Chrom
 
 适用于桌面 Chromium 系浏览器和 Tampermonkey 5.5+，需要隔离的 DOM 环境。建议使用独立的浏览器配置，只安装 Coda 这一个脚本。
 
-1. 打开 [Greasy Fork 上的 Coda](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)，点 **安装此脚本**。在 Tampermonkey 中核对作者 Eli-Ven 和版本 0.6.0，再点 **Install**。
+1. 打开 [Greasy Fork 上的 Coda](https://greasyfork.org/zh-CN/scripts/610944-coda-discuss-after-reading)，点 **安装此脚本**。在 Tampermonkey 中核对作者 Eli-Ven 和版本 0.6.1，再点 **Install**。
 2. 打开一篇 HTTPS 文章，在油猴菜单中选 **Coda · Enable / disable on this site**。如果只看到 **Setup required**，请先看[隔离环境设置](docs/userscript.md)，不要更改日常多脚本环境的全局设置。
 3. 提问后保持文章标签页打开。关闭或刷新会中断尚未完成的回答，重新打开后可以手动点 **Retry**。
 
@@ -39,10 +39,12 @@ Chrome Web Store 版已提交，正在等待审核。现在可以在桌面 Chrom
 
 第一次提问前，准备一个兼容 OpenAI **Chat Completions** 的服务。填写服务地址（API base URL）和模型 ID。地址可以是 `https://api.openai.com/v1` 或本机的 `http://localhost:1234/v1`，末尾不要加 `/chat/completions`。只有本机回环地址允许使用 HTTP 和留空密钥。
 
-| 版本 | 在哪里设置 | 密钥保留多久 |
+**从 0.6.1 起，保存一次密钥即可。** 刷新文章、换标签页或重启浏览器后仍可使用。升级前只保存在内存里的密钥需要重新输入一次。更换 API 地址会清除旧密钥，切换同一地址下的模型可以保留它。
+
+| 版本 | 在哪里设置 | 存储与清除 |
 | --- | --- | --- |
-| 扩展 | 打开 **Coda → Settings**，填写地址、模型和密钥，点 **Save settings** 并确认服务权限。保存时不会发送测试问题。 | 当前浏览器会话。重启浏览器或重新加载扩展后要再填。 |
-| 油猴 | 在油猴菜单中选 **Model connection…**，填写地址和模型。需要密钥时再选 **API key for this tab…**。输入时字符可见，请勿投屏。 | 仅保留在当前文章标签页的内存中。刷新或换页后要再填。 |
+| 扩展 | 打开 **Coda → Settings**，填写地址、模型和密钥，点 **Save settings** 并确认服务权限。保存时不会发送测试问题。 | 加密保存在当前浏览器配置的扩展数据库中。点 **Disconnect model** 清除。 |
+| 油猴 | 在油猴菜单中选 **Model connection…**，填写地址和模型。需要密钥时再选 **API key…**。输入时字符可见，请勿投屏。 | 保存在 Tampermonkey 脚本存储中，备份可能包含明文密钥。在密钥对话框留空并确认即可清除。 |
 
 密钥只用于你指定的模型地址。建议使用本地服务或设限额的专用密钥。ChatGPT 和 Claude 的个人订阅无法代替 API key。暂不支持只提供 Responses API 的模型或原生 Anthropic Messages API。
 
@@ -72,7 +74,7 @@ Chrome Web Store 版已提交，正在等待审核。现在可以在桌面 Chrom
 
 保留原浏览器 profile、原插件条目和原目录，把新文件覆盖到原目录，在扩展页点 **Reload**，再刷新文章。**不要先卸载。** 如果点插件图标看到 `ERR_FILE_NOT_FOUND`，先确认原加载目录里还有 `manifest.json` 和 `popup.html`。如果移动或改名了，把文件恢复到原路径，在原条目上点 **Reload**；从另一目录重新安装可能会换扩展 ID，看不到原笔记。
 
-笔记数据库没有改名。旧版学校用户可以选 **Model options & developer presets → Use University of Arizona preset**，保存后原先持久化的 key 才会迁出；旧 key 不会发给别的 endpoint。以前没有绑定目标服务的排队问题，需要手动 **Retry**。不同的扩展 ID 不会自动继承原来的笔记。
+笔记数据库没有改名。旧版学校用户可以选 **Model options & developer presets → Use University of Arizona preset**，点击保存后才会将旧密钥加密并绑定到该地址。以前没有绑定目标服务的排队问题，需要手动 **Retry**。不同的扩展 ID 不会自动继承原来的笔记。
 
 </details>
 

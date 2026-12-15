@@ -2,7 +2,7 @@
 // New disposable profile; no other user scripts, providers, keys, or real browsing data.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
-import { cp, mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import assert from "node:assert/strict";
@@ -34,6 +34,14 @@ try {
     filter: (p) => !p.endsWith("/_metadata"),
   });
   server = createServer(async (req, res) => {
+    if (req.url === "/coda-reader.user.js") {
+      res.writeHead(200, {"Content-Type": "application/javascript; charset=utf-8"});
+      return res.end(await readFile("build/userscript/coda-reader.user.js"));
+    }
+    if (req.url === "/install") {
+      res.writeHead(200, { "Content-Type": "text/html" });
+      return res.end('<a href="/coda-reader.user.js">Install Coda</a>');
+    }
     if (req.url === "/redirect-target") {
       redirected++;
       return res.writeHead(400).end();
@@ -117,7 +125,7 @@ try {
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  ctx = await chromium.launchPersistentContext(path.join(temp, "profile"), {
+  const launch = () => chromium.launchPersistentContext(path.join(temp, "profile"), {
     channel: "chromium",
     headless: true,
     viewport: { width: 1040, height: 700 },
@@ -128,8 +136,9 @@ try {
       "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
     ],
   });
+  ctx = await launch();
   ctx.setDefaultTimeout(6500);
-  const w =
+  let w =
     ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent("serviceworker"));
   const id = new URL(w.url()).host;
   const settings = await ctx.newPage();
@@ -138,17 +147,19 @@ try {
   if (!(await allow.evaluate((x) => x.checked))) await allow.click();
   const dash = await ctx.newPage();
   await dash.goto(`chrome-extension://${id}/options.html#nav=utils`);
-  await dash
-    .locator("input[type=file]")
-    .setInputFiles("build/userscript/coda-reader.user.js");
+  const download = await ctx.newPage();
+  await download.goto(origin + "/install");
+  await later(1500);
+  await download.getByText("Install Coda").click({ noWaitAfter: true });
   const install = await until(
     () => ctx.pages().find((p) => p.url().includes("/ask.html?")),
     "manager install confirmation",
   );
   await install.locator("input[value=Install]").click();
-  const art = await ctx.newPage();
+  let art = await ctx.newPage();
   await art.goto(origin + "/article");
   async function menu(label, dialogs) {
+    await later(250);
     await art.bringToFront();
     const tabId = await w.evaluate(
       async () =>
@@ -169,7 +180,8 @@ try {
       try {
         assert.ok(expected, "unexpected dialog");
         assert.match(d.message(), expected[0]);
-        await d.accept(expected[1] ?? "");
+        if (expected[1] === null) await d.dismiss();
+        else await d.accept(expected[1] ?? "");
       } catch (e) {
         err = e;
         await d.dismiss().catch(() => {});
@@ -214,7 +226,42 @@ try {
     [/SearXNG/, origin + "/search"],
     [/Save these destinations/],
   ]);
-  await menu("API key for this tab…", [[/Input is visible/, "synthetic-key"]]);
+  await menu("API key…", [[/Input is visible/, "synthetic-key"]]);
+  await later(250);
+  await art.reload();
+  await menu("API key…", [[/A key is saved/, null]]);
+  await later(400);
+  await ctx.close();
+  ctx = await launch();
+  ctx.setDefaultTimeout(7000);
+  w = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent("serviceworker"));
+  assert.equal(new URL(w.url()).host, id);
+  const dashboard = await ctx.newPage();
+  await dashboard.goto(`chrome-extension://${id}/options.html#nav=dashboard`);
+  const row = dashboard.locator("tr").filter({hasText:"Coda · Discuss after reading"}).last();
+  await row.waitFor();
+  if (await row.locator(".enabler_warning").count()) {
+    // Chromium can report --load-extension as a fresh manager install on
+    // restart. Reconfirm this same script via the normal installer in place.
+    console.log("Manager requested an origin review after reloading unpacked Tampermonkey.");
+    const review = await ctx.newPage();
+    await review.goto(origin + "/install");
+    await review.getByText("Install Coda").click({noWaitAfter: true});
+    const prompt = await until(
+      () => ctx.pages().find((p) => p.url().includes("/ask.html?")),
+      "manager origin review",
+    );
+    await prompt.getByText("Coda · Discuss after reading", {exact:false}).first().waitFor();
+    assert.ok((await prompt.locator("body").innerText()).includes(origin + "/coda-reader.user.js"));
+    await prompt.locator('input[value="Reinstall"]').click();
+    await later(600);
+  }
+  art = await ctx.newPage();
+  await art.goto(origin + "/article");
+  await later(550);
+  await art.reload();
+  await later(550);
+  await menu("API key…", [[/A key is saved/, null]]);
   assert.equal(calls, 0);
   const cdp = await ctx.newCDPSession(art);
   await cdp.send("DOM.enable");
@@ -305,8 +352,37 @@ try {
   );
   assert.equal(calls, 5);
   assert.equal(redirected, 0, "never deliver the redirected request");
+  await art.goto(origin + "/clear");
+  await menu("API key…", [[/A key is saved/, ""]]);
+  await later(200);
+  await art.reload();
+  await menu("API key…", [[/Enter a key to save/, null]]);
+  await note("#note", "Keyless local request?");
+  await until(() => calls === 6, "keyless request after erase");
+  assert.equal(attempts.at(-1).auth, undefined);
+  await menu("API key…", [[/Enter a key to save/, "replacement-fixture"]]);
+  await menu("Model connection…", [
+    [/API base URL/, origin + "/other-base"],
+    [/Model ID/, "fixture"],
+    [/SearXNG/, ""],
+    [/Save these destinations/],
+  ]);
+  await menu("API key…", [[/Enter a key to save/, null]]);
+  await menu("API key…", [[/Enter a key to save/, "other-fixture"]]);
+  await menu("Model connection…", [
+    [/API base URL/, origin + "/v1"],
+    [/Model ID/, "fixture"],
+    [/SearXNG/, ""],
+    [/Save these destinations/],
+  ]);
+  await menu("API key…", [[/Enter a key to save/, null]]);
+  await menu("API key…", [[/Enter a key to save/, "disconnect-fixture"]]);
+  await menu("Model connection…", [[/API base URL/, ""], [/Disconnect the model/]]);
+  await art.reload();
+  await menu("API key…", [[/Set the model connection first/]]);
+  assert.equal(calls, 6);
   console.log(
-    "Passed real Tampermonkey import, sandbox refusal/opt-in, menu settings, note vs question, optional cookie-free search, isolated key, duplicate tab, stopped redirect, interrupted-tab no replay and persisted discussion. Five localhost requests.",
+    "Passed real Tampermonkey import, sandbox refusal/opt-in, menu settings, note vs question, optional cookie-free search, isolated key, duplicate tab, stopped redirect, interrupted-tab no replay and persisted discussion. Key survived reload and restart, then erased on clear, switch and disconnect. Six localhost requests.",
   );
 } finally {
   await ctx?.close();

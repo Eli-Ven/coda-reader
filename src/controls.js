@@ -2,7 +2,6 @@ import { legacyKey, settings, setSettings } from "./db.js";
 import {
   connection,
   hostPattern,
-  keyFor,
   serviceOrigins,
   university,
 } from "./connection.js";
@@ -24,7 +23,6 @@ async function setupSettings() {
   let conf = await settings(),
     folder = conf.folder,
     adopt = false;
-  let { credential } = await chrome.storage.session.get("credential");
   const previousOrigins = () =>
     conf.legacyUA
       ? serviceOrigins({
@@ -44,8 +42,8 @@ async function setupSettings() {
     if (!ua && $("search").value === "ua") $("search").value = "off";
     $("searchFields").hidden = $("search").value !== "searxng";
     $("uaSearchInfo").hidden = $("search").value !== "ua";
-    $("key").placeholder = keyFor({ base: base() }, credential)
-      ? "Key set for this endpoint — leave blank to keep"
+    $("key").placeholder = conf.credentialId && conf.connection?.base === base()
+      ? "Saved here — leave blank to keep"
       : adopt && ua
         ? "Use previous UA key"
         : "Enter key";
@@ -105,15 +103,7 @@ async function setupSettings() {
   };
   async function persist(c, key) {
     const old = previousOrigins();
-    const next = { connection: c, folder };
-    // Credentials in trusted extension-session storage only; exact base binding also protects interrupted saves.
-    const nextCredential = key ? { base: c.base, key } : null;
-    if (nextCredential)
-      await chrome.storage.session.set({ credential: nextCredential });
-    else await chrome.storage.session.remove("credential");
-    await setSettings(next);
-    conf = next;
-    credential = nextCredential;
+    conf = await setSettings({ connection: c, folder }, key);
     show();
     await releaseUnused(old, c);
   }
@@ -141,7 +131,7 @@ async function setupSettings() {
         search: $("search").value,
         searchUrl: $("searchUrl").value.trim(),
       });
-      let key = $("key").value.trim() || keyFor(c, credential);
+      let key = $("key").value.trim();
       const fromLegacy = adopt && c.base === university.base;
       const sameBase = conf.connection?.base === c.base;
       c.requiresKey ||= sameBase && conf.connection.requiresKey;
@@ -155,8 +145,8 @@ async function setupSettings() {
       c.requiresKey ||= !!key;
       await persist(c, key);
       status(
-        c.requiresKey && !key
-          ? "Preferences saved. Enter the key for this browser session before asking a question."
+        c.requiresKey && !conf.credentialId
+          ? "Preferences saved. Enter the API key once before asking a question."
           : "Settings saved.",
       );
     } catch (e) {
@@ -171,6 +161,7 @@ async function setupSettings() {
       status(e.message || "Could not disconnect.");
     }
   };
+  $("settings").hidden = false;
 }
 async function setup() {
   if ($("settings")) return setupSettings();

@@ -1,7 +1,6 @@
 """Create a reproducible Chrome/Edge upload ZIP from `npm run build:release` (stdlib only)."""
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
-import hashlib
 import json
 
 store = Path(__file__).resolve().parents[1] / 'build/store'
@@ -24,4 +23,4 @@ with ZipFile(archive, 'w') as z:
 with ZipFile(archive) as z:
     if z.testzip() is not None or any(z.read(name) != (source / name).read_bytes() for name in files):
         raise SystemExit('ZIP verification failed')
-print(f'{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name} ({len(files)} files)')
+print(f'{archive.name} ({len(files)} files)')

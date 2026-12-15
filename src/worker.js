@@ -1,10 +1,9 @@
-import { getPage, keys, settings, updatePage } from "./db.js";
+import { getPage, keys, modelKey, settings, updatePage } from "./db.js";
 import { answer } from "./answer.js";
 import {
   checkRoute,
   connection,
   hostPattern,
-  keyFor,
   routeId,
 } from "./connection.js";
 import { exportText, exportName } from "./presentation.js";
@@ -53,14 +52,12 @@ async function wake() {
           const prefs = await settings();
           const c = prefs.connection && connection(prefs.connection);
           checkRoute(job.route, c);
-          const { credential } = await chrome.storage.session.get("credential");
           const result = await answer(
             job.input,
-            { ...c, key: keyFor(c, credential) },
+            { ...c, key: await modelKey(prefs) },
             {
               signal: controller.signal,
               fetcher: async (destination, opts) => {
-                checkRoute(job.route, (await settings()).connection);
                 if (!(await readingEnabled(url)))
                   throw Error(
                     "Reading was disabled for this site. No further request sent.",
@@ -73,6 +70,10 @@ async function wake() {
                   throw Error(
                     "Service host permission is missing. Save the connection in Settings, then retry.",
                   );
+                const latest = await settings();
+                checkRoute(job.route, latest.connection);
+                if (latest.credentialId !== prefs.credentialId)
+                  throw Error("Model credentials changed. Retry manually.");
                 return fetch(destination, opts);
               },
             },

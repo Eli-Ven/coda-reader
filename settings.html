@@ -9,7 +9,7 @@
     <p>
       Keep reading. Leave a question in a highlight; open Discussion at the end.
     </p>
-    <form id="settings">
+    <form id="settings" hidden>
       <h2>Your model</h2>
       <p>
         Connect an OpenAI-compatible Chat Completions API directly. Coda has no
@@ -37,8 +37,8 @@
         >API key<input type="password" id="key" autocomplete="off"
       /></label>
       <small id="keyState"
-        >For this browser session only. Localhost servers can run without a
-        key.</small
+        >Saved in this browser profile for this API base URL across restarts.
+        Disconnect model to erase the key. Localhost can run without a key.</small
       >
       <label
         >External search<select id="search">
@@ -95,9 +95,8 @@
         >
       </details>
       <p id="legacy" hidden>
-        Your earlier university setup is available in the developer preset. Save
-        to move its key into this browser session, or enter a different
-        connection. Saving replaces the old on-disk key, not your notes.
+        Choose the university preset and save to keep your previous key for that
+        service. Saving a different connection removes the old key. Notes stay local.
       </p>
       <h2>Discussion exports</h2>
       <p id="folder" aria-live="polite"></p>

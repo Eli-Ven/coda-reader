@@ -131,12 +131,35 @@ try {
       ],
     });
   ctx = await launch();
-  const worker =
+  const findWorker = async () =>
     ctx.serviceWorkers().find((w) => w.url().endsWith("/worker.js")) ??
     (await ctx.waitForEvent("serviceworker", {
       predicate: (w) => w.url().endsWith("/worker.js"),
       timeout: 10000,
     }));
+  const initialWorker = await findWorker();
+  ctx.setDefaultTimeout(7500);
+  const settingsURL = new URL("settings.html", initialWorker.url()).href;
+  let options = await ctx.newPage();
+  await options.goto(settingsURL);
+  await options.locator("#settings").waitFor();
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  assert.equal(await options.locator("#base").inputValue(), "");
+  assert.equal(await options.locator("#search").inputValue(), "off");
+  await options.locator("#base").fill(`${origin}/v1`);
+  await options.locator("#model").fill("fixture-model");
+  await options.locator("#key").fill("dummy");
+  await options.locator("#search").selectOption("searxng");
+  await options.locator("#searchUrl").fill(`${origin}/search`);
+  await options.getByRole("button", { name: "Save settings" }).click();
+  await options.getByText("Settings saved.").waitFor();
+  assert.equal(modelPosts + searchPosts, 0, "save sends no probe");
+  await options.reload();
+  await options.locator('#key[placeholder^="Saved here"]').waitFor();
+  assert.equal(await options.locator("#key").inputValue(), "");
+  await ctx.close();
+  ctx = await launch();
+  const worker = await findWorker();
   ctx.setDefaultTimeout(7000);
   await worker.evaluate(() => {
     globalThis.calls = [];
@@ -151,23 +174,11 @@ try {
       return original(url, o);
     };
   });
-  const options = await ctx.newPage();
-  await options.goto(new URL("settings.html", worker.url()).href);
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  assert.equal(await options.locator("#base").inputValue(), "");
-  assert.equal(await options.locator("#search").inputValue(), "off");
-  await options.locator("#base").fill(`${origin}/v1`);
-  await options.locator("#model").fill("fixture-model");
-  await options.locator("#key").fill("dummy");
-  await options.locator("#search").selectOption("searxng");
-  await options.locator("#searchUrl").fill(`${origin}/search`);
-  await options.getByRole("button", { name: "Save settings" }).click();
-  await options.getByText("Settings saved.").waitFor();
-  assert.equal(
-    await worker.evaluate(() => calls.length),
-    0,
-    "Save is not a provider probe",
-  );
+  options = await ctx.newPage();
+  await options.goto(settingsURL);
+  await options.locator('#key[placeholder^="Saved here"]').waitFor();
+  assert.equal(await options.locator("#key").inputValue(), "");
+  // The real requests below must use the stored key, without re-entry.
   assert.deepEqual(
     await worker.evaluate(() => chrome.scripting.getRegisteredContentScripts()),
     [],
@@ -707,7 +718,9 @@ try {
   await ctx.close();
   ctx = await launch();
   const dbPage = await ctx.newPage();
+  ctx.setDefaultTimeout(7500);
   await dbPage.goto(new URL("settings.html", extensionURL).href);
+  await dbPage.locator("#settings").waitFor();
   const savedTurns = await dbPage.evaluate(async (url) => {
     const r = indexedDB.open("webReader", 1);
     const db = await new Promise((ok) => {
@@ -722,11 +735,17 @@ try {
   assert.equal(savedTurns.length, 5);
   assert.equal(modelPosts, 6);
   assert.equal(searchPosts, 1);
-  assert.deepEqual(
-    await dbPage.evaluate(() => chrome.storage.session.get("credential")),
-    {},
-    "no key after browser restart",
-  );
+  async function storedCredential() {
+    return dbPage.evaluate(async () => {
+      const r = indexedDB.open("webReader", 1);
+      const db = await new Promise((ok) => { r.onsuccess = () => ok(r.result); });
+      const q = db.transaction("settings").objectStore("settings").get("credential");
+      const row = await new Promise((ok) => { q.onsuccess = () => ok(q.result); });
+      db.close();
+      return row && [row.base, row.wrappingKey.extractable, row.ciphertext.byteLength > 16];
+    });
+  }
+  assert.deepEqual(await storedCredential(), [origin + "/v1", false, true]);
   assert.equal(await dbPage.locator("#base").inputValue(), `${origin}/v1`);
   assert.equal(savedTurns[2][2], savedTurns[0][3], "earlier inline Reply");
   assert.equal(
@@ -747,6 +766,26 @@ try {
     ),
     false,
   );
+  const disconnect = async () => {
+    // The disposable manifest makes loopback required. Chrome cannot release
+    // it like the optional grant in production, so record the attempted removal.
+    await dbPage.evaluate(() => {
+      globalThis.released = [];
+      chrome.permissions.remove = async ({ origins }) => {
+        released.push(...origins);
+        return true;
+      };
+    });
+    await dbPage.locator("#forget").click();
+    await dbPage.locator("#status:not(:empty)").waitFor({timeout: 3000});
+    assert.equal(await dbPage.locator("#status").innerText(), "Model disconnected. Notes are unchanged.");
+    assert.ok(await dbPage.evaluate(() =>
+      released.every(origin => origin === "http://127.0.0.1/*")));
+    await dbPage.reload();
+    assert.equal(await storedCredential(), undefined);
+    assert.equal(await dbPage.locator("#base").inputValue(), "");
+  };
+  await disconnect();
   // Only this temp profile: simulate a pre-upgrade settings row without granting/contacting either UA host.
   await dbPage.evaluate(async () => {
     const r = indexedDB.open("webReader", 1);
@@ -784,25 +823,16 @@ try {
   await dbPage
     .getByText("Host permission not granted. No change saved.")
     .waitFor();
-  assert.deepEqual(
-    await dbPage.evaluate(() => chrome.storage.session.get("credential")),
-    {},
-  );
+  assert.equal(await storedCredential(), undefined);
   await dbPage.getByRole("button", { name: "Save settings" }).click();
   await dbPage.getByText("Settings saved.").waitFor();
   assert.deepEqual(await dbPage.evaluate(() => grants[0].sort()), [
     "https://ai-assistant.responsibleai.arizona.edu/*",
     "https://genai.arizona.edu/*",
   ]);
-  assert.deepEqual(
-    await dbPage.evaluate(() => chrome.storage.session.get("credential")),
-    {
-      credential: {
-        base: "https://ai-assistant.responsibleai.arizona.edu/v1",
-        key: "legacy-test-only",
-      },
-    },
-  );
+  assert.deepEqual(await storedCredential(), [
+    "https://ai-assistant.responsibleai.arizona.edu/v1", false, true,
+  ]);
   assert.equal(
     await dbPage.evaluate(async () => {
       const r = indexedDB.open("webReader", 1);
@@ -816,7 +846,7 @@ try {
       });
     }),
     false,
-    "the old disk key was removed on explicit Save",
+    "no plaintext legacy key remains after explicit save",
   );
   await dbPage.locator("#base").fill("https://different.example/v1");
   await dbPage.getByRole("button", { name: "Save settings" }).click();
@@ -828,6 +858,10 @@ try {
     2,
     "never reuse/admit the old key on another base",
   );
+  await dbPage.locator("#base").fill(origin + "/different");
+  await dbPage.getByRole("button", { name: "Save settings" }).click();
+  await dbPage.getByText("Settings saved.").waitFor();
+  assert.equal(await storedCredential(), undefined, "switch removes old key");
   assert.equal(searchPosts + modelPosts, 7);
   console.log(
     "Passed: real Chromium MV3 in-page split, drag, stacking, passage/width restoration, sticky questions and full-row Reply, inline drafts, Go to passage thread navigation, exports, quiet gate and restart. Six localhost model requests, one localhost SearXNG request, no UA or live providers.",

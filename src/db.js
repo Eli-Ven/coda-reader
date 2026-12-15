@@ -86,10 +86,57 @@ export async function settings() {
       }
     : {};
 }
-export function setSettings(value) {
+// Only extension pages and the worker open this database. A non-extractable
+// CryptoKey keeps the API key out of plaintext records. Anyone controlling the
+// whole profile could still use that key, just as the worker does.
+function cipher(base, iv) {
+  return { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(base) };
+}
+async function seal(base, key) {
+  const wrappingKey = await crypto.subtle.generateKey(
+    { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"],
+  );
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt(
+    cipher(base, iv), wrappingKey, new TextEncoder().encode(key),
+  );
+  return { base, iv, ciphertext, wrappingKey, id: crypto.randomUUID() };
+}
+export async function modelKey(prefs) {
+  if (!prefs.credentialId) return "";
+  const db = await open();
+  const record = await request(
+    db.transaction("settings").objectStore("settings").get("credential"),
+  );
+  const base = prefs.connection?.base;
+  if (!record || record.base !== base || record.id !== prefs.credentialId)
+    throw Error("Model credentials changed. Check Settings and retry.");
+  try {
+    const bytes = await crypto.subtle.decrypt(
+      cipher(base, record.iv), record.wrappingKey, record.ciphertext,
+    );
+    return new TextDecoder().decode(bytes);
+  } catch {
+    throw Error("Could not open the saved API key. Enter it again in Settings.");
+  }
+}
+export async function setSettings(value, key) {
+  const base = value.connection?.base;
+  // Finish Web Crypto before opening the transaction. Preferences and their
+  // credential must commit or roll back together.
+  const replacement = key ? await seal(base, key) : null;
   return change("settings", async (s) => {
-    await request(s.put(value, "preferences"));
+    const saved = replacement ?? (await request(s.get("credential")));
+    const next = { ...value };
+    if (base && saved?.base === base) {
+      next.credentialId = saved.id;
+      if (replacement) await request(s.put(replacement, "credential"));
+    } else {
+      await request(s.delete("credential"));
+    }
+    await request(s.put(next, "preferences"));
     await request(s.delete("ua"));
+    return next;
   });
 }
 // Only the explicit personal preset can adopt its old, endpoint-specific secret.

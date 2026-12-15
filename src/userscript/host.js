@@ -1,5 +1,5 @@
 import { answer } from "../answer.js";
-import { checkRoute, keyFor, routeId } from "../connection.js";
+import { checkRoute, routeId } from "../connection.js";
 import { exportName, exportText } from "../presentation.js";
 import { fresh, settle } from "../state.js";
 import { claim, record, releaseSnapshots } from "../turns.js";
@@ -11,7 +11,7 @@ export async function articleHost({
   get,
   put,
   preferences,
-  credential,
+  savedKey,
   fetcher,
   allowed,
   signal,
@@ -80,14 +80,19 @@ export async function articleHost({
             await authorized();
             const c = await preferences();
             checkRoute(job.route, c);
+            const key = await savedKey(c);
+            if (c.requiresKey && !key)
+              throw Error("Choose Coda · API key… in Tampermonkey, then retry.");
             outcome = await answer(
               job.input,
-              { ...c, key: keyFor(c, credential()) },
+              { ...c, key },
               {
                 signal: AbortSignal.any([controller.signal, signal]),
                 fetcher: async (destination, opts) => {
                   await authorized();
                   checkRoute(job.route, await preferences());
+                  if ((await savedKey(c)) !== key)
+                    throw Error("Model credentials changed. Retry manually.");
                   opts.signal.throwIfAborted();
                   return fetcher(destination, opts, c);
                 },

@@ -4,26 +4,26 @@
 
 When I stop halfway through a paper to ask an AI about a passage, I lose the thread. If I save every question for the end, that’s when the waiting starts. I built Coda so I could ask a question when it occurs to me and read the answer when I’m ready.
 
-**Coda 0.6.0**　[Download the extension (ZIP)](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)　·　[Install the userscript from Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading)
+**Coda 0.6.1**　[Download the extension (ZIP)](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.1.zip)　·　[Install the userscript from Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading)
 
 1. **Ask in the margin.** Highlight a sentence and save a note with a question mark. Coda works on it in the background without showing an answer or a notification. Plain notes stay local and make no model requests.
 2. **Discuss after reading.** At the end of the article, open **Discussion**. The answers that are ready are waiting beside the text. Jump back to the sentence that prompted a question or ask a follow-up right there.
 3. **Keep the conversation.** Choose **Export .md** to save your questions, quotations and answers as Markdown for your reading notes.
 4. **Free and open source.** Bring your own API key for a cloud model. All voluntary sponsorship funds will go toward providing free services to readers in the future. This version does not include model credits.
 
-![The original article on the left and a discussion of the walk to the library on the right](docs/media/discussion-en.png)
+![A sentence about walking distance highlighted in yellow on the left and its question and answer on the right](docs/media/discussion-en.png)
 
-*The extension running in Chromium. The example article and reply are prepared for this screenshot.*
+*The highlighted passage appears beside the discussion opened at the end of the article. Captured in Chromium with a sample article and answer.*
 
 ## Install
 
-**Choose one edition per site.** The [browser extension](#browser-extension) and [Tampermonkey userscript](#tampermonkey-userscript) store notes separately. Both let you highlight and take notes without an account or API key.
+The [browser extension](#browser-extension) and [Tampermonkey userscript](#tampermonkey-userscript) both let you highlight and take notes without an account or API key. Each stores its own notes.
 
 ### Browser extension
 
-The Chrome Web Store submission for 0.6.0 is pending review. You can load the same ZIP on desktop Chrome, Edge or Vivaldi.
+The Chrome Web Store submission for 0.6.1 is pending review. You can load the same ZIP on desktop Chrome, Edge or Vivaldi.
 
-1. Download [`coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip) and extract it into a folder you won’t move. You don’t need Node.js. [SHA-256 checksums](docs/downloads/SHA256SUMS) · [Build from source](#build-from-source)
+1. Download [`coda-reader-0.6.1.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.1.zip) and extract it into a folder you won’t move. You don’t need Node.js. You can also [build from source](#build-from-source).
 2. Go to `chrome://extensions`, `edge://extensions` or `vivaldi://extensions`, enable **Developer mode**, then **Load unpacked**. Select the extracted folder that contains `manifest.json` (the `dist/` folder if you built from source).
 3. Open an article. In the browser toolbar, choose **Coda → Enable on this site** and confirm. You can start highlighting immediately.
 
@@ -31,7 +31,7 @@ The Chrome Web Store submission for 0.6.0 is pending review. You can load the sa
 
 Use a desktop Chromium browser with Tampermonkey 5.5+ and an isolated DOM sandbox. I recommend a dedicated browser profile with Coda as the only userscript.
 
-1. Open [Coda on Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading) and click **Install this script**. Check the author (Eli-Ven) and version (0.6.0) in Tampermonkey, then click **Install**.
+1. Open [Coda on Greasy Fork](https://greasyfork.org/en/scripts/610944-coda-discuss-after-reading) and click **Install this script**. Check the author (Eli-Ven) and version (0.6.1) in Tampermonkey, then click **Install**.
 2. Open an HTTPS article and choose **Coda · Enable / disable on this site** in the Tampermonkey menu. If you only see **Setup required**, follow the [sandbox setup guide](docs/userscript.md#english-quick-start). Leave global settings unchanged in profiles with other scripts.
 3. Keep the article tab open while answers are pending. Closing or refreshing the page interrupts unfinished requests. You can choose **Retry** when you return.
 
@@ -39,10 +39,12 @@ Use a desktop Chromium browser with Tampermonkey 5.5+ and an isolated DOM sandbo
 
 Before asking your first question, choose an OpenAI-compatible **Chat Completions** service. Enter its API base URL and model ID. For example, use `https://api.openai.com/v1` for OpenAI or `http://localhost:1234/v1` for a local server. Omit the trailing `/chat/completions`. Only loopback addresses allow HTTP and a blank key.
 
-| Edition | Where to connect | How long the key lasts |
+**Starting with 0.6.1, enter your key once.** It survives page reloads, new tabs and browser restarts. Enter older memory-only keys once after updating. Changing the API base URL clears the previous key. Switching models at the same address keeps it.
+
+| Edition | Where to connect | Where the key stays and how to erase it |
 | --- | --- | --- |
-| Extension | In **Coda → Settings**, enter the URL, model and key. Click **Save settings** and confirm host access. Saving sends no test prompt. | This browser session. Re-enter the key after restarting the browser or reloading the extension. |
-| Userscript | In the Tampermonkey menu, choose **Model connection…** and enter the URL and model. If needed, choose **API key for this tab…**. The key is visible as you type, so stop screen sharing first. | In memory for this article tab only. Re-enter the key after refreshing or navigating away. |
+| Extension | In **Coda → Settings**, enter the URL, model and key. Click **Save settings** and confirm host access. Saving sends no test prompt. | Encrypted in the extension database in this browser profile. Choose **Disconnect model** to clear it. |
+| Userscript | In the Tampermonkey menu, choose **Model connection…** and enter the URL and model. If needed, choose **API key…**. The key is visible as you type, so stop screen sharing first. | Tampermonkey script storage. Backups may include the plaintext key. Submit a blank key to erase it. |
 
 Coda sends the key only to the configured model endpoint. Prefer a local server or a scoped, spend-limited key. ChatGPT and Claude consumer subscriptions cannot replace API keys. Responses-only and native Anthropic Messages APIs are unsupported.
 
@@ -72,7 +74,7 @@ Notes and discussions are stored in this browser profile, by article URL (ignori
 
 Keep the same browser profile, extension entry and unpacked directory; replace the files there, click **Reload** in the extensions page, then refresh the article tab. **Do not uninstall to update.** If the toolbar popup shows `ERR_FILE_NOT_FOUND`, check for `manifest.json` and `popup.html` at the original unpacked path. If the folder moved, restore the files to that path and reload the existing entry. Loading a different directory as a new extension can give it a different ID and leave your old notes out of reach.
 
-The extension hasn't changed its notes database. For an old university connection, choose **Model options & developer presets → Use University of Arizona preset** and save to move the old key out of persistent storage. No old key is sent to a different endpoint. Previously queued questions without a bound destination require manual **Retry**. A different extension ID won't automatically inherit your notes.
+The extension hasn't changed its notes database. For an old university connection, choose **Model options & developer presets → Use University of Arizona preset** and save to encrypt the old key for that service. No old key is sent to a different endpoint. Previously queued questions without a bound destination require manual **Retry**. A different extension ID won't automatically inherit your notes.
 
 </details>
 

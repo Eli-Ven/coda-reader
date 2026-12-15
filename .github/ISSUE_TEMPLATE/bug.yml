@@ -8,7 +8,7 @@ body:
     id: versions
     attributes:
       label: Coda and browser versions
-      placeholder: 'Coda 0.6.0, browser and version, operating system'
+      placeholder: 'Coda 0.6.1, browser and version, operating system'
     validations:
       required: true
   - type: textarea

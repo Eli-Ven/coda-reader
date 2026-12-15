@@ -2,7 +2,7 @@
 // @name         Coda · Discuss after reading
 // @name:zh-CN   Coda · 读到最后再讨论
 // @namespace    https://github.com/Eli-Ven/coda-reader
-// @version      0.6.0
+// @version      0.6.1
 // @description  Annotate an article quietly; ask with a question mark and open Discussion at the end. Your own endpoint, optional search, no relay.
 // @description:zh-CN 划线批注，带问号才提问，读到文末再展开讨论。自选模型，可选搜索，无中转。
 // @author       Eli-Ven
@@ -8820,7 +8820,7 @@ ${turn}`
     get,
     put,
     preferences,
-    credential,
+    savedKey,
     fetcher,
     allowed,
     signal
@@ -8883,14 +8883,19 @@ ${turn}`
               await authorized();
               const c = await preferences();
               checkRoute(job.route, c);
+              const key = await savedKey(c);
+              if (c.requiresKey && !key)
+                throw Error("Choose Coda · API key… in Tampermonkey, then retry.");
               outcome = await answer(
                 job.input,
-                { ...c, key: keyFor(c, credential()) },
+                { ...c, key },
                 {
                   signal: AbortSignal.any([controller.signal, signal]),
                   fetcher: async (destination, opts) => {
                     await authorized();
                     checkRoute(job.route, await preferences());
+                    if (await savedKey(c) !== key)
+                      throw Error("Model credentials changed. Retry manually.");
                     opts.signal.throwIfAborted();
                     return fetcher(destination, opts, c);
                   }
@@ -9012,23 +9017,21 @@ ${turn}`
       );
       return;
     }
-    const { origin } = location, site = `site:${origin}`, cfg = "model-connection";
+    const { origin } = location, site = `site:${origin}`, cfg = "model-connection", secret = "model-key";
     const here = () => {
       const u = new URL(location.href);
       u.hash = "";
       return u.href;
     };
     const url = here(), data = `article:${url}`;
-    let credential, current, stopped = false, busy = false, occupied = false;
+    let current, stopped = false, busy = false, occupied = false;
     const enabled = () => GM.getValue(site, false);
     const preferences = async () => {
       const c = await GM.getValue(cfg, null);
       return c && connection(c);
     };
-    const stop = () => {
-      current?.abort();
-      credential = void 0;
-    };
+    const savedKey = async (c) => keyFor(c, await GM.getValue(secret, null));
+    const stop = () => current?.abort();
     const attach = async (explicit = false) => {
       if (busy || stopped || here() !== url || !await enabled()) return;
       busy = true;
@@ -9060,7 +9063,7 @@ ${turn}`
                 get: () => GM.getValue(data, null),
                 put: (p) => GM.setValue(data, p),
                 preferences,
-                credential: () => credential,
+                savedKey,
                 allowed: async () => here() === url && await enabled(),
                 fetcher: (u, o, c) => gmFetch(GM_xmlhttpRequest, u, o, c)
               });
@@ -9102,9 +9105,9 @@ ${turn}`
       );
       if (base2 === null) return;
       if (!base2.trim()) {
-        if (confirm("Disconnect the model? Saved notes are unchanged.")) {
+        if (confirm("Disconnect the model and erase its saved key? Notes stay saved.")) {
+          await GM.deleteValue(secret);
           await GM.deleteValue(cfg);
-          credential = void 0;
         }
         return;
       }
@@ -9126,31 +9129,37 @@ ${turn}`
 Send article and questions to: ${c.base}
 Send optional searches to: ${c.searchUrl || "nobody"}
 
-Save these destinations? No API key will be stored.`
+Save these destinations? Changing the API base URL erases the saved key.`
       ))
         return;
+      if ((await preferences())?.base !== c.base) await GM.deleteValue(secret);
       await GM.setValue(cfg, c);
-      if (credential?.base !== c.base) credential = void 0;
-      if (c.requiresKey && !credential)
+      if (c.requiresKey && !await savedKey(c))
         alert(
-          "Saved. Choose Coda · API key for this tab… from the Tampermonkey menu before asking a question."
+          "Saved. Choose Coda · API key… in the Tampermonkey menu before asking a question."
         );
     });
-    menu("API key for this tab…", async () => {
+    menu("API key…", async () => {
       const c = await preferences();
       if (!c) throw Error("Set the model connection first.");
+      const exists = !!await savedKey(c);
       const key = prompt(
-        `Coda — API key for ${c.base} only. Input is visible: do not screen-share. Blank forgets it. Kept in memory until this page unloads.`,
+        `Coda — API key for ${c.base} only. Input is visible. Stop screen sharing.
+
+Saved in Tampermonkey across restarts. Script storage and backups can expose the key.
+
+${exists ? "A key is saved. Enter a replacement or submit blank to erase it." : "Enter a key to save it."} Cancel keeps current settings.`,
         ""
       );
-      if (key !== null)
-        credential = key.trim() ? { base: c.base, key: key.trim() } : void 0;
+      if (key === null) return;
+      if ((await preferences())?.base !== c.base)
+        throw Error("Model connection changed. Open the menu again.");
+      if (key.trim())
+        await GM.setValue(secret, { base: c.base, key: key.trim() });
+      else await GM.deleteValue(secret);
     });
     GM_addValueChangeListener(site, (_k, _o, on) => {
       if (!on) stop();
-    });
-    GM_addValueChangeListener(cfg, (_k, _o, c) => {
-      if (credential?.base !== c?.base) credential = void 0;
     });
     window.addEventListener("pagehide", () => {
       stopped = true;

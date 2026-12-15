@@ -1,5 +1,5 @@
 import { mountReader } from "../reader.js";
-import { connection } from "../connection.js";
+import { connection, keyFor } from "../connection.js";
 import { articleHost } from "./host.js";
 import { gmFetch } from "./request.js";
 
@@ -29,7 +29,8 @@ async function start() {
   }
   const { origin } = location,
     site = `site:${origin}`,
-    cfg = "model-connection";
+    cfg = "model-connection",
+    secret = "model-key";
   const here = () => {
     const u = new URL(location.href);
     u.hash = "";
@@ -37,8 +38,7 @@ async function start() {
   };
   const url = here(),
     data = `article:${url}`;
-  let credential,
-    current,
+  let current,
     stopped = false,
     busy = false,
     occupied = false;
@@ -47,10 +47,10 @@ async function start() {
     const c = await GM.getValue(cfg, null);
     return c && connection(c);
   };
-  const stop = () => {
-    current?.abort();
-    credential = undefined;
-  };
+  // Read only for a model request or an explicit menu action. Keep the key
+  // separate from preferences, site consent, article records and exports.
+  const savedKey = async (c) => keyFor(c, await GM.getValue(secret, null));
+  const stop = () => current?.abort();
   const attach = async (explicit = false) => {
     if (busy || stopped || here() !== url || !(await enabled())) return;
     busy = true;
@@ -82,7 +82,7 @@ async function start() {
               get: () => GM.getValue(data, null),
               put: (p) => GM.setValue(data, p),
               preferences,
-              credential: () => credential,
+              savedKey,
               allowed: async () => here() === url && (await enabled()),
               fetcher: (u, o, c) => gmFetch(GM_xmlhttpRequest, u, o, c),
             });
@@ -128,9 +128,9 @@ async function start() {
     );
     if (base === null) return;
     if (!base.trim()) {
-      if (confirm("Disconnect the model? Saved notes are unchanged.")) {
+      if (confirm("Disconnect the model and erase its saved key? Notes stay saved.")) {
+        await GM.deleteValue(secret);
         await GM.deleteValue(cfg);
-        credential = undefined;
       }
       return;
     }
@@ -149,33 +149,35 @@ async function start() {
     });
     if (
       !confirm(
-        `Model: ${c.model}\nSend article and questions to: ${c.base}\nSend optional searches to: ${c.searchUrl || "nobody"}\n\nSave these destinations? No API key will be stored.`,
+        `Model: ${c.model}\nSend article and questions to: ${c.base}\nSend optional searches to: ${c.searchUrl || "nobody"}\n\nSave these destinations? Changing the API base URL erases the saved key.`,
       )
     )
       return;
+    if ((await preferences())?.base !== c.base) await GM.deleteValue(secret);
     await GM.setValue(cfg, c);
-    if (credential?.base !== c.base) credential = undefined;
-    if (c.requiresKey && !credential)
+    if (c.requiresKey && !(await savedKey(c)))
       alert(
-        "Saved. Choose Coda · API key for this tab… from the Tampermonkey menu before asking a question.",
+        "Saved. Choose Coda · API key… in the Tampermonkey menu before asking a question.",
       );
   });
-  menu("API key for this tab…", async () => {
+  menu("API key…", async () => {
     const c = await preferences();
     if (!c) throw Error("Set the model connection first.");
-    // Native browser dialog from the isolated manager world. No page input/clipboard events or durable key storage.
+    // Never prefill a browser dialog with the saved secret.
+    const exists = !!(await savedKey(c));
     const key = prompt(
-      `Coda — API key for ${c.base} only. Input is visible: do not screen-share. Blank forgets it. Kept in memory until this page unloads.`,
+      `Coda — API key for ${c.base} only. Input is visible. Stop screen sharing.\n\nSaved in Tampermonkey across restarts. Script storage and backups can expose the key.\n\n${exists ? "A key is saved. Enter a replacement or submit blank to erase it." : "Enter a key to save it."} Cancel keeps current settings.`,
       "",
     );
-    if (key !== null)
-      credential = key.trim() ? { base: c.base, key: key.trim() } : undefined;
+    if (key === null) return;
+    if ((await preferences())?.base !== c.base)
+      throw Error("Model connection changed. Open the menu again.");
+    if (key.trim())
+      await GM.setValue(secret, { base: c.base, key: key.trim() });
+    else await GM.deleteValue(secret);
   });
   GM_addValueChangeListener(site, (_k, _o, on) => {
     if (!on) stop();
-  });
-  GM_addValueChangeListener(cfg, (_k, _o, c) => {
-    if (credential?.base !== c?.base) credential = undefined;
   });
   window.addEventListener("pagehide", () => {
     stopped = true;
