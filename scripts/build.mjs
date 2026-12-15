@@ -24,6 +24,7 @@ await build({
   legalComments: "eof",
 });
 let notices = "";
+const sources = [];
 for (const dep of [
   "dom-anchor-text-quote",
   "dom-anchor-text-position",
@@ -39,10 +40,11 @@ for (const dep of [
   "ancestors",
   "index-of",
 ]) {
+  const p = JSON.parse(
+    await readFile(`node_modules/${dep}/package.json`, "utf8"),
+  );
+  sources.push(`// ${dep} ${p.version} — https://www.npmjs.com/package/${dep}/v/${p.version}`);
   if (dep === "ancestors") {
-    const p = JSON.parse(
-      await readFile(`node_modules/${dep}/package.json`, "utf8"),
-    );
     notices += `${dep} — ${JSON.stringify(p.author)} — ${p.license}\n`;
     continue;
   }
@@ -78,7 +80,15 @@ if (process.argv.includes("--userscript")) {
     target: "chrome120",
     charset: "utf8",
     minify: false,
-    banner: { js: meta },
+    banner: {
+      js: [
+        meta,
+        "// ES modules and CommonJS dependencies bundled for offline use in the isolated DOM sandbox.",
+        "// Source and build instructions: https://github.com/Eli-Ven/coda-reader/blob/main/CONTRIBUTING.md",
+        ...sources,
+        "// License notices follow the code.",
+      ].join("\n"),
+    },
     legalComments: "eof",
     footer: { js: `/*\n${license.replaceAll("*/", "* /")}*/` },
   });

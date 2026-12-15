@@ -24,6 +24,22 @@
 // @grant        GM_xmlhttpRequest
 // @connect      *
 // ==/UserScript==
+// ES modules and CommonJS dependencies bundled for offline use in the isolated DOM sandbox.
+// Source and build instructions: https://github.com/Eli-Ven/coda-reader/blob/main/CONTRIBUTING.md
+// dom-anchor-text-quote 4.0.2 — https://www.npmjs.com/package/dom-anchor-text-quote/v/4.0.2
+// dom-anchor-text-position 4.0.0 — https://www.npmjs.com/package/dom-anchor-text-position/v/4.0.0
+// dom-seek 4.0.3 — https://www.npmjs.com/package/dom-seek/v/4.0.3
+// markdown-it 15.0.3 — https://www.npmjs.com/package/markdown-it/v/15.0.3
+// entities 8.1.0 — https://www.npmjs.com/package/entities/v/8.1.0
+// mdurl 2.1.0 — https://www.npmjs.com/package/mdurl/v/2.1.0
+// linkify-it 6.1.1 — https://www.npmjs.com/package/linkify-it/v/6.1.1
+// uc.micro 3.0.0 — https://www.npmjs.com/package/uc.micro/v/3.0.0
+// punycode.js 2.3.1 — https://www.npmjs.com/package/punycode.js/v/2.3.1
+// diff-match-patch 1.0.5 — https://www.npmjs.com/package/diff-match-patch/v/1.0.5
+// dom-node-iterator 3.5.3 — https://www.npmjs.com/package/dom-node-iterator/v/3.5.3
+// ancestors 0.0.3 — https://www.npmjs.com/package/ancestors/v/0.0.3
+// index-of 0.2.0 — https://www.npmjs.com/package/index-of/v/0.2.0
+// License notices follow the code.
 (() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;

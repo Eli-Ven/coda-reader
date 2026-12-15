@@ -15,13 +15,13 @@
 
 ## 安装
 
-这里发布的是桌面 **Chrome 和 Vivaldi** 浏览器插件，不是 Zotero 插件。无需 Coda 账号，目前手动加载，尚未上架 Chrome Web Store。普通笔记不用 key；问答可连接自选的 API 或本地模型。
+**Coda 0.6.0** 支持桌面 Chrome、Edge 和 Vivaldi。三个浏览器共用同一个扩展包，目前手动加载。普通笔记无需账号或 key，问答可连接自选的 API 或本地模型。
 
 1. 直接下载[插件安装包 `coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip)（[SHA-256 校验值](docs/downloads/SHA256SUMS)）。解压到打算长期保留的文件夹，不要移动。这个包不需要 Node.js；也可以[从源码构建](#从源码构建)。
-2. 打开 `chrome://extensions` 或 `vivaldi://extensions`，开启 **Developer mode（开发者模式）**。点 **Load unpacked（加载已解压的扩展程序）**，选择含 `manifest.json` 的那层目录。如果是自己构建的，就选 `dist/`。
+2. 打开 `chrome://extensions`、`edge://extensions` 或 `vivaldi://extensions`，开启 **Developer mode（开发者模式）**。点 **Load unpacked（加载已解压的扩展程序）**，选择含 `manifest.json` 的那层目录。如果是自己构建的，就选 `dist/`。
 3. 打开一篇文章，点 **Coda → Enable on this site**，就可以划线、写普通笔记了。第一次写带问号的批注前，先配好模型。
 
-习惯用油猴？另有[独立的 Tampermonkey 版和安装说明](docs/userscript.md)，不必加载扩展 ZIP。它需要受支持的隔离环境，答题期间要保持文章打开；脚本版与扩展版不共享笔记。**两种发行方式都尚未上架商店。**
+习惯用油猴？先看 [Coda 0.6.0 的 Tampermonkey 安装说明](docs/userscript.md)。脚本需要隔离环境，答题期间要保持文章打开。两版不共享笔记，请在同一站点只启用其中一种。Chrome Web Store、Edge Add-ons 和 Greasy Fork 均尚未上架。
 
 ### 连接模型
 
