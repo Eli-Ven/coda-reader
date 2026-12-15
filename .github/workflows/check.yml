@@ -17,4 +17,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run build:release
+      - run: node --check build/userscript/coda-reader.user.js
+      - run: node test/browser.mjs --staged
+      - run: python3 scripts/package-release.py

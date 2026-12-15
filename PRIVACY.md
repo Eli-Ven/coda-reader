@@ -1,4 +1,4 @@
-# Coda privacy notice — direct endpoint preview (0.5.0)
+# Coda privacy notice — direct endpoint editions
 
 **There is no Coda inference server, analytics service, advertising or account in this version.** The maintainer does not receive article text, questions, keys, URLs or answers through normal use. This does not mean that data never leaves your device.
 
@@ -11,6 +11,10 @@
 Permissions for service hosts and reading sites are requested on use, not at install. Granting a model host does not turn on annotations on that host. The browser grants host access across ports; Coda dispatches only to the exact configured service URLs and refuses redirects. Your model key is used only for that API base, never sent to search, never available to article scripts and never committed to source. New keys use trusted extension session storage and are cleared at browser restart/reload, not an OS keychain. For an upgrade from webReader, the old local key remains until you save Settings or disconnect; only the explicitly chosen university preset can adopt it. Its optional university-only search uses that origin’s existing browser sign-in instead of the model key. SearXNG receives neither credential.
 
 Use only endpoints and search instances you trust. They can see the requests they process and apply **their own retention and logging policies**. Coda can't enforce those policies or protect a compromised browser/device. To stop future model work, disconnect the model in Settings; to stop reading on a site, disable that site in the popup. Stopping cannot recall a request already delivered. Notes and completed discussions stay local until extension/profile data is cleared; queued snapshots are released once the pending work settles. Previously exported files are yours to manage.
+
+Coda uses your selection, clicks and article-end position locally to show the annotation and Discussion controls. It does not send a clickstream or collect keystroke analytics. Coda does not add separate passphrase encryption to local notes. Export before clearing data if you want a readable copy.
+
+**Separate Tampermonkey edition:** the manager loads a menu on supported top-level pages. Article reading is off until you enable that site. Annotations and connection preferences use the manager’s script storage, not the extension’s database. Model credentials are entered in a browser dialog (visible while entering) and held only in the tab’s memory. This edition requires the manager’s isolated DOM world, does not use university cookies, and supports optional SearXNG only. Your manager’s own permissions, backup and sync settings apply independently. Neither edition imports the other’s notes. To clear the script’s local records, export first, then remove its stored data in Tampermonkey.
 
 There is **no funded trial relay** in this build. Any future hosted mode needs a separate opt-in and notice of its recipients, upstream retention and limited billing/abuse metadata before launch. It cannot claim that its relay never sees the text.
 

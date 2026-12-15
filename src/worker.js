@@ -8,7 +8,8 @@ import {
   routeId,
 } from "./connection.js";
 import { exportText, exportName } from "./presentation.js";
-import { save, enqueue, history, settle } from "./state.js";
+import { settle } from "./state.js";
+import { claim, record } from "./turns.js";
 // A restarted MV3 worker cannot know whether an in-flight request arrived. Never replay it.
 const ready = (async () => {
   for (const url of await keys("running"))
@@ -44,25 +45,7 @@ async function wake() {
       dirty = false;
       let url;
       while ((url = (await keys("next", 1))[0])) {
-        const job = await updatePage(url, (p) => {
-          const t = p.turns.find((t) => t.status === "queued");
-          if (!t) return;
-          t.status = "running";
-          return {
-            seq: t.seq,
-            id: t.note,
-            rev: t.rev,
-            route: t.route,
-            input: {
-              question: t.question,
-              quote: p.notes.find((n) => n.id === t.note).anchor.exact,
-              title: p.snapshots[t.snapshot].title,
-              article: p.snapshots[t.snapshot].body,
-              history: history(p, t.seq),
-              replyTo: p.turns.find((v) => v.seq === t.replyTo)?.answer,
-            },
-          };
-        });
+        const job = await updatePage(url, claim);
         if (!job) continue;
         const controller = new AbortController();
         active = { url, ...job, controller };
@@ -168,14 +151,8 @@ chrome.runtime.onMessage.addListener((m, s, respond) => {
       return { folder: folder.name };
     }
     const ticket = routeId((await settings()).connection);
-    let seq;
+    const seq = await updatePage(url, (p) => record(p, m, ticket));
     if (m.kind === "save") {
-      if (!/^[a-f0-9-]{36}$/i.test(m.id)) throw Error("Invalid note ID.");
-      await updatePage(url, (p) => {
-        const previous = p.seq;
-        save(p, m);
-        if (p.seq !== previous) p.turns.at(-1).route = ticket;
-      });
       const current = active;
       if (
         current?.url === url &&
@@ -184,32 +161,7 @@ chrome.runtime.onMessage.addListener((m, s, respond) => {
           current.rev
       )
         current.controller.abort();
-    } else if (m.kind === "reply" || m.kind === "retry") {
-      await updatePage(url, (p) => {
-        const note = p.notes.find((n) => n.id === m.id),
-          t = p.turns.find((t) => t.seq === m.seq && t.note === m.id);
-        if (
-          !note ||
-          !t ||
-          t.rev !== note.rev ||
-          (m.kind === "retry" ? t.status !== "failed" : t.status !== "answered")
-        )
-          throw Error("This answer changed. Reopen Discussion.");
-        if (m.kind === "retry" && p.turns.some((n) => n.retryOf === t.seq))
-          throw Error("This attempt has already been retried.");
-        const next = enqueue(
-          p,
-          note,
-          m.kind === "reply" ? m.text : t.question,
-          m.body,
-          m.title,
-        );
-        next.route = ticket;
-        seq = next.seq;
-        if (m.kind === "retry") next.retryOf = t.seq;
-        else next.replyTo = t.seq;
-      });
-    } else throw Error("Unknown operation.");
+    }
     await startWork();
     return seq === undefined ? { notes: (await getPage(url)).notes } : { seq };
   })().then(

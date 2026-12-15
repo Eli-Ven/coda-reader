@@ -1,11 +1,12 @@
 {
   "name": "coda-reader",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:release": "node scripts/build.mjs --staged --userscript",
     "test": "node --test test/*.test.js",
     "test:browser": "npm run build && node test/browser.mjs"
   },

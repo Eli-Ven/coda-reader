@@ -17,7 +17,11 @@ const tmp = await mkdtemp(path.join(tmpdir(), "webreader-test-")),
   ext = path.join(tmp, "extension");
 let ctx, server;
 try {
-  await cp("dist", ext, { recursive: true });
+  await cp(
+    process.argv.includes("--staged") ? "build/store/extension" : "dist",
+    ext,
+    { recursive: true },
+  );
   const manifest = JSON.parse(
     await readFile(path.join(ext, "manifest.json"), "utf8"),
   );

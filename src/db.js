@@ -1,4 +1,5 @@
 import { fresh } from "./state.js";
+import { releaseSnapshots } from "./turns.js";
 let connection;
 function open() {
   return (connection ??= new Promise((ok, no) => {
@@ -53,13 +54,7 @@ export async function updatePage(url, fn) {
     const value = fn(p);
     p.next = p.turns.find((t) => t.status === "queued")?.at;
     p.running = p.turns.some((t) => t.status === "running") ? 1 : undefined;
-    const pending = new Set(
-      p.turns
-        .filter((t) => t.status === "running" || t.status === "queued")
-        .map((t) => t.snapshot),
-    );
-    for (const k of Object.keys(p.snapshots ?? {}))
-      if (!pending.has(k)) delete p.snapshots[k];
+    releaseSnapshots(p);
     await request(s.put(p));
     return value;
   });

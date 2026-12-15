@@ -17,9 +17,11 @@ When I stop halfway through a paper to ask an AI about a passage, I lose the thr
 
 This is the **desktop Chrome and Vivaldi extension**, not the separate Zotero plug-in. Coda doesn’t require an account and isn’t listed in the Chrome Web Store. Plain notes need no key; for answers, connect a compatible API or local model.
 
-1. Download the [installable `coda-reader-0.5.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.5.0.zip) ([SHA-256 checksum](docs/downloads/SHA256SUMS)). Extract it into a folder you won’t move. This ZIP doesn’t require Node.js; you can also [build from source](#build-from-source).
+1. Download the [installable `coda-reader-0.6.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.6.0.zip) ([SHA-256 checksum](docs/downloads/SHA256SUMS)). Extract it into a folder you won’t move. This ZIP doesn’t require Node.js; you can also [build from source](#build-from-source).
 2. Go to `chrome://extensions` or `vivaldi://extensions`, enable **Developer mode**, then **Load unpacked**. Select the extracted folder that contains `manifest.json` (the `dist/` folder if you built from source).
 3. On an article, open **Coda → Enable on this site**. You can already highlight and save plain notes. To get an answer, set up a model **before** saving your first question.
+
+Already use a userscript manager? See the [separate Tampermonkey edition and installation guide](docs/userscript.md). It requires a supported isolated world and an open article tab for pending work. Its notes are separate from the extension’s. Neither distribution is a store listing yet.
 
 ### Connect a model
 

@@ -1,0 +1,26 @@
+// ==UserScript==
+// @name         Coda · Discuss after reading
+// @name:zh-CN   Coda · 读到最后再讨论
+// @namespace    https://github.com/Eli-Ven/coda-reader
+// @version      __VERSION__
+// @description  Annotate an article quietly; ask with a question mark and open Discussion at the end. Your own endpoint, optional search, no relay.
+// @description:zh-CN 划线批注，带问号才提问，读到文末再展开讨论。自选模型，可选搜索，无中转。
+// @author       Eli-Ven
+// @license      MIT
+// @homepageURL  https://github.com/Eli-Ven/coda-reader
+// @supportURL   https://github.com/Eli-Ven/coda-reader/issues
+// @match        https://*/*
+// @match        http://localhost/*
+// @match        http://127.0.0.1/*
+// @noframes
+// @run-at       document-idle
+// @sandbox      DOM
+// @grant        GM_info
+// @grant        GM_registerMenuCommand
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @grant        GM.deleteValue
+// @grant        GM_addValueChangeListener
+// @grant        GM_xmlhttpRequest
+// @connect      *
+// ==/UserScript==

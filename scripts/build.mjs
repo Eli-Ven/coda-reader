@@ -1,18 +1,22 @@
 import { build } from "esbuild";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-await rm("dist", { recursive: true, force: true });
-await mkdir("dist");
+const staged = process.argv.includes("--staged");
+const out = staged ? "build/store/extension" : "dist";
+await rm(out, { recursive: true, force: true });
+await mkdir(out, { recursive: true });
 for (const path of [
   "manifest.json",
   "LICENSE",
   "popup.html",
   "settings.html",
   "controls.css",
+  "icons",
+  "_locales",
 ])
-  await cp(path, "dist/" + path);
+  await cp(path, `${out}/${path}`, { recursive: true });
 await build({
   entryPoints: ["src/content.js", "src/worker.js", "src/controls.js"],
-  outdir: "dist",
+  outdir: out,
   bundle: true,
   loader: { ".css": "text" },
   format: "iife",
@@ -58,4 +62,24 @@ for (const dep of [
     }
   }
 }
-await writeFile("dist/THIRD-PARTY-NOTICES.txt", notices);
+await writeFile(`${out}/THIRD-PARTY-NOTICES.txt`, notices);
+if (process.argv.includes("--userscript")) {
+  const version = JSON.parse(await readFile("manifest.json", "utf8")).version;
+  const meta = (await readFile("src/userscript/metadata.txt", "utf8"))
+    .trimEnd()
+    .replace("__VERSION__", version);
+  const license = (await readFile("LICENSE", "utf8")) + "\n" + notices;
+  await build({
+    entryPoints: ["src/userscript/main.js"],
+    outfile: "build/userscript/coda-reader.user.js",
+    bundle: true,
+    format: "iife",
+    loader: { ".css": "text" },
+    target: "chrome120",
+    charset: "utf8",
+    minify: false,
+    banner: { js: meta },
+    legalComments: "eof",
+    footer: { js: `/*\n${license.replaceAll("*/", "* /")}*/` },
+  });
+}
