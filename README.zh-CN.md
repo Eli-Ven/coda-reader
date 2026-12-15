@@ -2,7 +2,12 @@
 
 [English](README.md) · **简体中文**　|　[安装](#安装) · [隐私说明（英文）](PRIVACY.md) · [反馈问题](https://github.com/Eli-Ven/coda-reader/issues)
 
-读到一句没想明白的话，划下来，在批注里写：“为什么隔着一座桥，要多走这么久？”保存，继续读。Coda 会在后台处理问题，但不弹出答案。等你读到文章末尾，点开 **Discussion**，再一起看答案、跳回原文、接着追问，或者把讨论导出成 Markdown。
+我读论文、读长文时，经常卡在同一个选择上：现在去问 AI，回来看原文时又得找回刚才的思路；把问题都攒到最后，又要从第一个回答开始等。我做 Coda，是想在问题冒出来的时候就问，等自己读完了再聊。
+
+1. **边读边问，不打断阅读。** 划下原句，在批注里写个带问号的问题，保存后继续读。Coda 在后台准备答案，不弹提示。没有问号的批注就是普通笔记，不调用模型。
+2. **读到最后再讨论。** 到文末，自己点开 **Discussion**，已经答好的问题就在那里。打开其中一条，可以回到当时划的句子，也可以接着追问。
+3. **把讨论带走。** 点 **Export .md**，把问题、引文和回答存成 Markdown，接着写进自己的读书笔记。
+4. **开源免费使用。** 云端问答需要自备 API key。无偿赞助将全部用于未来为用户提供免费服务；当前版本不附送模型额度。
 
 ![左边是正在读的网页，右边是围绕图书馆步行距离的讨论](docs/media/discussion-zh.png)
 
@@ -10,9 +15,9 @@
 
 ## 安装
 
-适用于桌面版 **Chrome 和 Vivaldi**。当前提供本地加载版，**还没上 Chrome Web Store**。不用注册 Coda 账号；要获得 AI 回答，需自带兼容的模型服务，API 费用由该服务收取。
+这里发布的是桌面 **Chrome 和 Vivaldi** 浏览器插件，不是 Zotero 插件。无需 Coda 账号，目前手动加载，尚未上架 Chrome Web Store。普通笔记不用 key；问答可连接自选的 API 或本地模型。
 
-1. 在 [Releases](https://github.com/Eli-Ven/coda-reader/releases) 下载**插件压缩包** `coda-reader-0.5.0.zip`，不是 GitHub 自动生成的 *Source code*。解压到打算长期保留的文件夹。也可以[从源码构建](#从源码构建)。
+1. 直接下载[插件安装包 `coda-reader-0.5.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.5.0.zip)（[SHA-256 校验值](docs/downloads/SHA256SUMS)）。解压到打算长期保留的文件夹，不要移动。这个包不需要 Node.js；也可以[从源码构建](#从源码构建)。
 2. 打开 `chrome://extensions` 或 `vivaldi://extensions`，开启 **Developer mode（开发者模式）**。点 **Load unpacked（加载已解压的扩展程序）**，选择含 `manifest.json` 的那层目录。如果是自己构建的，就选 `dist/`。
 3. 打开一篇文章，点 **Coda → Enable on this site**，就可以划线、写普通笔记了。第一次写带问号的批注前，先配好模型。
 
@@ -38,7 +43,7 @@
 
 - 如需联网，选择 **My SearXNG instance**，填自己的 `/search` 地址。实例要[启用 JSON](https://docs.searxng.org/dev/search_api.html)，模型要支持 function calling。Coda 只把一个短查询发给搜索服务，再把标题、链接和摘要交给模型，不自动打开结果页。通用配置不需要任何学校账号。亚利桑那大学的专用预设放在 **Model options & developer presets**，默认不用。
 - 每次回答**最多 2 次模型请求、1 次搜索，不自动重试**。新问题、手动 **Reply** 或 **Retry** 各算一次新尝试，这不是每日消费上限。
-- **Request details** 能看模型是否要求搜索，以及服务商报告的缓存读取和写入量。“没报告”不等于“0”。Thinking effort 和显式缓存标记可选，不保证每个 endpoint 都支持，也不保证能省多少 token。
+- 同一篇文章问第二个问题时，Coda 仍把正文放在请求开头，把变化的问题和讨论放在后面。如果服务商支持 **prompt caching**，它就有机会复用这段相同的正文。**Request details** 显示服务商报告的缓存读写量和搜索记录；没报告不等于 0，也不保证每次命中。
 
 ### 关掉网页，讨论还在吗？
 
@@ -46,7 +51,9 @@
 
 <details><summary>更新本地加载版或从旧版 webReader 升级</summary>
 
-保留原浏览器 profile、原插件条目和原目录，把新文件覆盖到原目录，在扩展页点 **Reload**，再刷新文章。**不要先卸载。** 笔记数据库没有改名。旧版学校用户可以选 **Model options & developer presets → Use University of Arizona preset**，保存后原先持久化的 key 才会迁出；旧 key 不会发给别的 endpoint。以前没有绑定目标服务的排队问题，需要手动 **Retry**。不同的扩展 ID 不会自动继承原来的笔记。
+保留原浏览器 profile、原插件条目和原目录，把新文件覆盖到原目录，在扩展页点 **Reload**，再刷新文章。**不要先卸载。** 如果点插件图标看到 `ERR_FILE_NOT_FOUND`，先确认原加载目录里还有 `manifest.json` 和 `popup.html`。如果移动或改名了，把文件恢复到原路径，在原条目上点 **Reload**；从另一目录重新安装可能会换扩展 ID，看不到原笔记。
+
+笔记数据库没有改名。旧版学校用户可以选 **Model options & developer presets → Use University of Arizona preset**，保存后原先持久化的 key 才会迁出；旧 key 不会发给别的 endpoint。以前没有绑定目标服务的排队问题，需要手动 **Retry**。不同的扩展 ID 不会自动继承原来的笔记。
 
 </details>
 

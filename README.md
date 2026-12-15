@@ -2,7 +2,12 @@
 
 **English** · [简体中文](README.zh-CN.md)　|　[Install](#install) · [Privacy](PRIVACY.md) · [Report a bug](https://github.com/Eli-Ven/coda-reader/issues)
 
-Highlight a sentence, write “Why would the bridge make the walk longer?”, and keep reading. Coda starts working on your question when you save the note. It doesn't show the answer until you reach the end of the article and open **Discussion**. You can turn back to the passage, ask a follow-up or export the exchange as Markdown.
+When I stop halfway through a paper to ask an AI about a passage, I lose the thread. If I save every question for the end, that’s when the waiting starts. I built Coda so I could ask a question when it occurs to me and read the answer when I’m ready.
+
+1. **Ask in the margin.** Highlight a sentence and save a note with a question mark. Coda works on it in the background without showing an answer or a notification. A note without a question mark stays a note; it doesn’t call the model.
+2. **Discuss after reading.** At the end of the article, open **Discussion**. The answers that are ready are waiting beside the text. Jump back to the sentence that prompted a question or ask a follow-up right there.
+3. **Keep the conversation.** Choose **Export .md** to save your questions, quotations and answers as Markdown for your reading notes.
+4. **Free and open source.** Bring your own API key for a cloud model. All voluntary sponsorship funds will go toward providing free services to readers in the future. This version does not include model credits.
 
 ![The original article on the left and a discussion of the walk to the library on the right](docs/media/discussion-en.png)
 
@@ -10,9 +15,9 @@ Highlight a sentence, write “Why would the bridge make the walk longer?”, an
 
 ## Install
 
-Coda is an **unpacked extension for desktop Chrome and Vivaldi**, not a Chrome Web Store listing. No Coda account or subscription is required. For AI answers you supply a compatible model; any API charges are yours.
+This is the **desktop Chrome and Vivaldi extension**, not the separate Zotero plug-in. Coda doesn’t require an account and isn’t listed in the Chrome Web Store. Plain notes need no key; for answers, connect a compatible API or local model.
 
-1. Get the **extension ZIP** (`coda-reader-0.5.0.zip`, not GitHub's *Source code*) from [Releases](https://github.com/Eli-Ven/coda-reader/releases). Extract it into a folder you intend to keep. Alternatively, [build from source](#build-from-source).
+1. Download the [installable `coda-reader-0.5.0.zip`](https://github.com/Eli-Ven/coda-reader/raw/refs/heads/main/docs/downloads/coda-reader-0.5.0.zip) ([SHA-256 checksum](docs/downloads/SHA256SUMS)). Extract it into a folder you won’t move. This ZIP doesn’t require Node.js; you can also [build from source](#build-from-source).
 2. Go to `chrome://extensions` or `vivaldi://extensions`, enable **Developer mode**, then **Load unpacked**. Select the extracted folder that contains `manifest.json` (the `dist/` folder if you built from source).
 3. On an article, open **Coda → Enable on this site**. You can already highlight and save plain notes. To get an answer, set up a model **before** saving your first question.
 
@@ -38,7 +43,7 @@ A question sends the **extracted article text**, not just the highlighted senten
 
 - For web lookups, choose **My SearXNG instance**, enter its `/search` URL and use a model that supports function calling. The instance must have [JSON search enabled](https://docs.searxng.org/dev/search_api.html). Only a short query goes to search; Coda returns titles, links and snippets to the model, not full result pages. No university account is needed. The University of Arizona preset is optional, under **Model options & developer presets**.
 - One attempt makes **at most two model requests and one search**, with **no automatic retries**. A new question, explicit **Reply** or **Retry** starts another attempt. This is not a daily spending cap.
-- **Request details** shows whether the model requested search and any reported cache reads/writes. Zero and “not reported” are different. Thinking effort and explicit cache checkpoints are optional; support and savings depend on the endpoint.
+- For a second question on the same article, Coda puts the article first again and the new question and conversation after it. Providers that support **prompt caching** can reuse that unchanged text. **Request details** shows search activity and any cache reads or writes the provider reports. A hit isn’t guaranteed, and “not reported” isn’t the same as zero.
 
 ### What gets saved?
 
@@ -46,7 +51,9 @@ Notes and discussions are stored in this browser profile, by article URL (ignori
 
 <details><summary>Updating an unpacked install or upgrading from webReader</summary>
 
-Keep the same browser profile, extension entry and unpacked directory; replace the files there, click **Reload** in the extensions page, then refresh the article tab. **Do not uninstall to update.** The extension hasn't changed its notes database. For an old university connection, choose **Model options & developer presets → Use University of Arizona preset** and save to move the old key out of persistent storage. No old key is sent to a different endpoint. Previously queued questions without a bound destination require manual **Retry**. A different extension ID won't automatically inherit your notes.
+Keep the same browser profile, extension entry and unpacked directory; replace the files there, click **Reload** in the extensions page, then refresh the article tab. **Do not uninstall to update.** If the toolbar popup shows `ERR_FILE_NOT_FOUND`, check for `manifest.json` and `popup.html` at the original unpacked path. If the folder moved, restore the files to that path and reload the existing entry. Loading a different directory as a new extension can give it a different ID and leave your old notes out of reach.
+
+The extension hasn't changed its notes database. For an old university connection, choose **Model options & developer presets → Use University of Arizona preset** and save to move the old key out of persistent storage. No old key is sent to a different endpoint. Previously queued questions without a bound destination require manual **Retry**. A different extension ID won't automatically inherit your notes.
 
 </details>
 
